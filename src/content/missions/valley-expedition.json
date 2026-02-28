@@ -1,0 +1,38 @@
+[
+  {
+    "act": "valley-expedition",
+    "mission": 1,
+    "name": "River Crossing",
+    "warmUp": "The valley river is ahead! Decode the stepping stones, Amari!",
+    "letterSet": ["d", "g"],
+    "wordSet": ["dog", "dig"],
+    "starsToComplete": 8
+  },
+  {
+    "act": "valley-expedition",
+    "mission": 2,
+    "name": "Canyon Echoes",
+    "warmUp": "Listen to the echoes bouncing off the canyon walls!",
+    "letterSet": ["d", "g", "o"],
+    "wordSet": ["dog", "got", "dot", "dig"],
+    "starsToComplete": 10
+  },
+  {
+    "act": "valley-expedition",
+    "mission": 3,
+    "name": "Waterfall Trail",
+    "warmUp": "The waterfall mist reveals hidden words on the rocks!",
+    "letterSet": ["d", "g", "o", "m", "s", "a", "t", "p", "n", "i"],
+    "wordSet": ["dog", "got", "god", "dot", "dig", "pod", "nod"],
+    "starsToComplete": 12
+  },
+  {
+    "act": "valley-expedition",
+    "mission": 4,
+    "name": "Valley Champion",
+    "warmUp": "One last challenge before we leave the valley!",
+    "letterSet": ["d", "g", "o", "m", "s", "a", "t", "p", "n", "i"],
+    "wordSet": ["dog", "got", "god", "dot", "dig", "pod", "nod", "gap"],
+    "starsToComplete": 15
+  }
+]

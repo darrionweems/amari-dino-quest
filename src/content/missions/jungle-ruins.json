@@ -1,0 +1,38 @@
+[
+  {
+    "act": "jungle-ruins",
+    "mission": 1,
+    "name": "Temple Entrance",
+    "warmUp": "Ancient symbols glow on the temple door. Can you read them?",
+    "letterSet": ["c", "b"],
+    "wordSet": ["cod", "cob"],
+    "starsToComplete": 8
+  },
+  {
+    "act": "jungle-ruins",
+    "mission": 2,
+    "name": "Vine Maze",
+    "warmUp": "Follow the vine trail — each vine has a word clue!",
+    "letterSet": ["c", "b", "u"],
+    "wordSet": ["cod", "cot", "cob", "cub", "cup", "bug"],
+    "starsToComplete": 10
+  },
+  {
+    "act": "jungle-ruins",
+    "mission": 3,
+    "name": "Hidden Chamber",
+    "warmUp": "You found a secret room full of word tablets!",
+    "letterSet": ["c", "b", "u", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o"],
+    "wordSet": ["cod", "cot", "cob", "cub", "cup", "bug", "bus", "but", "bud"],
+    "starsToComplete": 12
+  },
+  {
+    "act": "jungle-ruins",
+    "mission": 4,
+    "name": "Ruins Master",
+    "warmUp": "Decode the final inscription to unlock the treasure!",
+    "letterSet": ["c", "b", "u", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o"],
+    "wordSet": ["cod", "cot", "cob", "cub", "cup", "bug", "bus", "but", "bud", "cut", "gut"],
+    "starsToComplete": 15
+  }
+]

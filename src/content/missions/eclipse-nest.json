@@ -1,0 +1,38 @@
+[
+  {
+    "act": "eclipse-nest",
+    "mission": 1,
+    "name": "Crystal Glow",
+    "warmUp": "Glowing crystals light up with sounds. Touch them to read!",
+    "letterSet": ["l", "f"],
+    "wordSet": ["leg", "let", "fed"],
+    "starsToComplete": 8
+  },
+  {
+    "act": "eclipse-nest",
+    "mission": 2,
+    "name": "Moonlit Path",
+    "warmUp": "The moonlight reveals words on the forest floor!",
+    "letterSet": ["l", "f", "w"],
+    "wordSet": ["leg", "let", "fed", "fig", "fit", "fan", "fin", "fun"],
+    "starsToComplete": 10
+  },
+  {
+    "act": "eclipse-nest",
+    "mission": 3,
+    "name": "Starlight Cave",
+    "warmUp": "Inside the starlight cave, every rock has a word!",
+    "letterSet": ["l", "f", "w", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o", "c", "b", "u", "e", "r", "h"],
+    "wordSet": ["leg", "let", "fed", "fig", "fit", "fan", "fin", "fun", "wet", "win", "wig"],
+    "starsToComplete": 12
+  },
+  {
+    "act": "eclipse-nest",
+    "mission": 4,
+    "name": "Eclipse Champion",
+    "warmUp": "The final eclipse begins — read every word to light the sky!",
+    "letterSet": ["l", "f", "w", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o", "c", "b", "u", "e", "r", "h"],
+    "wordSet": ["leg", "let", "fed", "fig", "fit", "fan", "fin", "fun", "wet", "win", "wig", "web"],
+    "starsToComplete": 15
+  }
+]

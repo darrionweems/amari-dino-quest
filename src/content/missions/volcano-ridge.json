@@ -1,0 +1,38 @@
+[
+  {
+    "act": "volcano-ridge",
+    "mission": 1,
+    "name": "Warm Approach",
+    "warmUp": "The ground is warm underfoot. Read the lava-lit signs!",
+    "letterSet": ["e", "r"],
+    "wordSet": ["red", "bed"],
+    "starsToComplete": 8
+  },
+  {
+    "act": "volcano-ridge",
+    "mission": 2,
+    "name": "Smoke Signals",
+    "warmUp": "Smoke puffs spell out words above the ridge!",
+    "letterSet": ["e", "r", "h"],
+    "wordSet": ["red", "bed", "hen", "bet", "her"],
+    "starsToComplete": 10
+  },
+  {
+    "act": "volcano-ridge",
+    "mission": 3,
+    "name": "Lava Bridge",
+    "warmUp": "Step on the right words to cross the lava safely!",
+    "letterSet": ["e", "r", "h", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o", "c", "b", "u"],
+    "wordSet": ["red", "bed", "hen", "bet", "her", "rib", "rob", "hug", "rug"],
+    "starsToComplete": 12
+  },
+  {
+    "act": "volcano-ridge",
+    "mission": 4,
+    "name": "Summit Victor",
+    "warmUp": "The volcano summit awaits — prove your reading power!",
+    "letterSet": ["e", "r", "h", "m", "s", "a", "t", "p", "n", "i", "d", "g", "o", "c", "b", "u"],
+    "wordSet": ["red", "bed", "hen", "bet", "her", "rib", "rob", "hug", "rug", "beg", "peg"],
+    "starsToComplete": 15
+  }
+]

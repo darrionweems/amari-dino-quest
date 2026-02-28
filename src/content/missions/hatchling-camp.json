@@ -1,0 +1,38 @@
+[
+  {
+    "act": "hatchling-camp",
+    "mission": 1,
+    "name": "First Sounds",
+    "warmUp": "Welcome to Hatchling Camp, Explorer Amari! Let's learn some sounds!",
+    "letterSet": ["m", "s", "a"],
+    "wordSet": ["mat", "sat"],
+    "starsToComplete": 8
+  },
+  {
+    "act": "hatchling-camp",
+    "mission": 2,
+    "name": "More Sounds",
+    "warmUp": "Explorer Amari, new fossil notes have arrived at camp!",
+    "letterSet": ["m", "s", "a", "t", "p"],
+    "wordSet": ["mat", "sat", "tap", "map"],
+    "starsToComplete": 10
+  },
+  {
+    "act": "hatchling-camp",
+    "mission": 3,
+    "name": "Camp Challenge",
+    "warmUp": "The camp leader has a special challenge for you!",
+    "letterSet": ["m", "s", "a", "t", "p", "n"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "nap"],
+    "starsToComplete": 12
+  },
+  {
+    "act": "hatchling-camp",
+    "mission": 4,
+    "name": "Hatchling Graduation",
+    "warmUp": "Final mission! Show what you've learned, Explorer Amari!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "pin", "nap", "sit", "tin", "tip", "sip", "pit"],
+    "starsToComplete": 15
+  }
+]
