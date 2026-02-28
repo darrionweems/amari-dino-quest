@@ -26,7 +26,7 @@ export function createInitialState(): GameState {
     completedMissions: new Set(save?.completedMissions ?? []),
     hatchedDinos: save?.hatchedDinos ?? [],
     glossaryWords: new Set(save?.glossaryWords ?? []),
-    nextEggAt: (save?.fossilTokens ?? 0) + 12 - ((save?.fossilTokens ?? 0) % 12 || 12),
+    nextEggAt: Math.ceil(((save?.fossilTokens ?? 0) + 1) / 12) * 12,
     settings: save?.settings ?? { largeText: false, narration: true, highContrast: false },
     transition: null,
     warmUp: null,
