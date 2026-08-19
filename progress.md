@@ -12,4 +12,7 @@ Original prompt: Implement the Amari Reading Game Recovery and Stabilization pla
 - Added Vitest, Playwright, axe accessibility scanning, mobile screenshots, and GitHub Actions CI.
 - Final local gate passed: typecheck, 13/13 unit tests, production build, and 9/9 Playwright checks across desktop, 375x812 portrait, and 812x375 landscape.
 - Visually inspected placement, First Sounds, sight-word listen-only practice, mission completion, practice break, portrait, and landscape captures. Canvas, DOM controls, and text-render state remained synchronized.
-- Remaining release work: logical commits, push, draft PR, and Vercel preview. Manual iPhone Safari and Android Chrome checks remain required before production. Production promotion remains approval-gated.
+- Published the five requested logical commits to `codex/amari-reading-recovery` and opened draft PR #1.
+- GitHub Actions run 32279948693 passed for implementation commit `d708506`.
+- Vercel preview deployment `dpl_8qWhj4yGT3eKLqjRAuC9qWq6YtrC` reached Ready without changing the production alias.
+- Remaining release work: manual iPhone Safari and Android Chrome checks, review/merge approval, and explicit production approval. The current live deployment remains the rollback target.
