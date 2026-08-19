@@ -1,0 +1,42 @@
+[
+  {
+    "phase": "dino-discovery-lab",
+    "mission": 1,
+    "name": "Lab Entry",
+    "warmUp": "Welcome to the Discovery Lab! Read passages and learn new words!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w", "sh", "ch", "th"],
+    "wordSet": ["kitten", "rabbit", "sunset", "muffin", "basket", "insect", "picnic", "car", "star", "bird", "girl"],
+    "starsToComplete": 8,
+    "masteryGate": { "skill": "vocabulary-in-context", "threshold": 0.7, "minTrials": 4 }
+  },
+  {
+    "phase": "dino-discovery-lab",
+    "mission": 2,
+    "name": "Research Notes",
+    "warmUp": "Read the research notes! Bigger words and harder questions!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w", "sh", "ch", "th", "ck"],
+    "wordSet": ["pumpkin", "kingdom", "problem", "dentist", "blanket", "himself", "sixteen", "puppet", "napkin", "button"],
+    "starsToComplete": 10,
+    "masteryGate": { "skill": "vocabulary-in-context", "threshold": 0.75, "minTrials": 5 }
+  },
+  {
+    "phase": "dino-discovery-lab",
+    "mission": 3,
+    "name": "Discovery Quest",
+    "warmUp": "Every word you read reveals a new discovery! Think about what you read!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w", "sh", "ch", "th", "ck", "v", "j", "y"],
+    "wordSet": ["kitten", "rabbit", "muffin", "basket", "insect", "pumpkin", "kingdom", "blanket", "sunset", "mitten", "ribbon", "picnic"],
+    "starsToComplete": 12,
+    "masteryGate": { "skill": "advanced-passage-reading", "threshold": 0.8, "minTrials": 5 }
+  },
+  {
+    "phase": "dino-discovery-lab",
+    "mission": 4,
+    "name": "Lab Master",
+    "warmUp": "Complete the final discovery! You're a true Dino Explorer!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w", "sh", "ch", "th", "ck", "v", "j", "y"],
+    "wordSet": ["kingdom", "problem", "dentist", "blanket", "himself", "sixteen", "pumpkin", "rabbit", "sunset", "insect", "basket", "kitten", "car", "star", "bird"],
+    "starsToComplete": 15,
+    "masteryGate": { "skill": "advanced-passage-reading", "threshold": 0.85, "minTrials": 6 }
+  }
+]

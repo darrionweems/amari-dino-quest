@@ -73,6 +73,42 @@ export const DINO_SPECIES: DinoDef[] = [
     bellyColor: '#B2DFDB',
     accentColor: '#004D40',
   },
+  {
+    id: 'diplo',
+    name: 'Diplo',
+    species: 'Diplodocus',
+    fact: 'Diplo is one of the longest dinos ever!',
+    bodyColor: '#8BC34A',
+    bellyColor: '#DCEDC8',
+    accentColor: '#558B2F',
+  },
+  {
+    id: 'para',
+    name: 'Para',
+    species: 'Parasaurolophus',
+    fact: 'Para makes music with the crest on her head!',
+    bodyColor: '#FF5722',
+    bellyColor: '#FFCCBC',
+    accentColor: '#BF360C',
+  },
+  {
+    id: 'iguano',
+    name: 'Iggy',
+    species: 'Iguanodon',
+    fact: 'Iggy has a special spike on each thumb!',
+    bodyColor: '#3F51B5',
+    bellyColor: '#C5CAE9',
+    accentColor: '#1A237E',
+  },
+  {
+    id: 'compso',
+    name: 'Compy',
+    species: 'Compsognathus',
+    fact: 'Compy is tiny but full of energy!',
+    bodyColor: '#CDDC39',
+    bellyColor: '#F0F4C3',
+    accentColor: '#827717',
+  },
 ];
 
 export function getDino(id: string): DinoDef | undefined {

@@ -1,10 +1,10 @@
 import { LOGICAL_W, LOGICAL_H } from '../constants.js';
-import type { ActPalette } from '../types.js';
+import type { PhasePalette } from '../types.js';
 
 // Draw 3-layer parallax jungle background
 export function drawBackground(
   ctx: CanvasRenderingContext2D,
-  palette: ActPalette,
+  palette: PhasePalette,
   t: number,
 ): void {
   // ── Sky gradient ──
@@ -42,7 +42,7 @@ export function drawBackground(
 
 function drawDistantLayer(
   ctx: CanvasRenderingContext2D,
-  palette: ActPalette,
+  palette: PhasePalette,
   t: number,
 ): void {
   ctx.save();
@@ -82,7 +82,7 @@ function drawDistantLayer(
 
 function drawMidLayer(
   ctx: CanvasRenderingContext2D,
-  palette: ActPalette,
+  palette: PhasePalette,
   _t: number,
 ): void {
   ctx.save();
@@ -141,7 +141,7 @@ function drawPalmTree(
 
 function drawForegroundFerns(
   ctx: CanvasRenderingContext2D,
-  _palette: ActPalette,
+  _palette: PhasePalette,
   t: number,
 ): void {
   ctx.save();

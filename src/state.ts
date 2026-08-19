@@ -8,7 +8,7 @@ export function createInitialState(): GameState {
   return {
     screen: 'menu',
     t: 0,
-    currentAct: save?.currentAct ?? 'hatchling-camp',
+    currentPhase: save?.currentPhase ?? 'hatchling-hatchery',
     currentMission: save?.currentMission ?? 1,
     deck: [],
     currentId: null,
@@ -31,15 +31,21 @@ export function createInitialState(): GameState {
     transition: null,
     warmUp: null,
     warmUpTimer: 0,
+    screenShake: { amplitude: 0, ttl: 0 },
     ui: {
       optionRects: [],
       hearAgainRect: null,
       menuButtons: [],
       worldZones: [],
       backButton: null,
+      wordRects: [],
+      hoveredWord: null,
+      hoverCooldownMs: 0,
     },
     pointer: { x: 0, y: 0, down: false },
     rand: mulberry32(0x0badf00d),
     testMode: false,
+    skillProficiencies: save?.skillProficiencies ?? {},
+    placement: save?.placement ?? null,
   };
 }

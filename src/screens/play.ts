@@ -8,11 +8,18 @@ import { drawRex, drawSpeechBubble } from '../render/dino-guide.js';
 import { drawQuestionPanel } from '../render/question-panel.js';
 import { drawOptionButtons } from '../render/option-buttons.js';
 import { drawParticles } from '../render/particles.js';
-import { getAct } from '../content/worlds.js';
+import { getPhase } from '../content/worlds.js';
+import { getActivityHandler } from '../activities/registry.js';
+import { setPassageInteractiveState } from '../activities/passage-read.js';
+import { setComprehensionInteractiveState } from '../activities/comprehension-q.js';
+import { setSentenceInteractiveState } from '../activities/sentence-read.js';
+
+// Smooth Rex position (lerps toward actual progress)
+let displayProgress = 0;
 
 export function renderPlay(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const act = getAct(state.currentAct);
-  const palette = act.palette;
+  const phase = getPhase(state.currentPhase);
+  const palette = phase.palette;
   const tSec = state.t / 1000;
 
   // ── Background ──
@@ -28,11 +35,14 @@ export function renderPlay(ctx: CanvasRenderingContext2D, state: GameState): voi
   // ── Progress path ──
   drawProgressPath(ctx, state);
 
-  // ── Rex on progress path ──
+  // ── Rex on progress path (smooth interpolation) ──
   const pathX0 = 120;
   const pathW = 720;
-  const progress = clamp(state.sessionTokens / state.missionTarget, 0, 1);
-  const rexPathX = pathX0 + pathW * progress;
+  const targetProgress = clamp(state.sessionTokens / state.missionTarget, 0, 1);
+  // Lerp display progress toward target for smooth walking animation
+  displayProgress += (targetProgress - displayProgress) * 0.08;
+  if (Math.abs(displayProgress - targetProgress) < 0.001) displayProgress = targetProgress;
+  const rexPathX = pathX0 + pathW * displayProgress;
   const rexPathY = 462;
 
   drawRex(ctx, rexPathX, rexPathY - 45, state.rex.expression, state.rex.breathe, state.rex.bounceY, 0.7);
@@ -47,26 +57,44 @@ export function renderPlay(ctx: CanvasRenderingContext2D, state: GameState): voi
   const item = state.deck.find((d) => d.id === state.currentId);
   if (!item) return;
 
+  const handler = getActivityHandler(item.kind);
   const panelX = 100;
   const panelY = 55;
   const panelW = 760;
-  const panelH = 300;
 
-  drawQuestionPanel(ctx, item, panelX, panelY, panelW, panelH);
+  // Adaptive layout: taller panel for reading activities, options below panel
+  const isReading = item.kind === 'passageRead' || item.kind === 'comprehensionQ' || item.kind === 'sentenceRead';
+  const panelH = isReading ? 340 : 300;
+  const optY = isReading ? panelY + panelH + 20 : undefined;
+
+  // Set up interactive word tracking for reading activities
+  state.ui.wordRects = [];
+  if (isReading) {
+    if (item.kind === 'passageRead') setPassageInteractiveState(state.ui.wordRects, state.ui.hoveredWord);
+    else if (item.kind === 'comprehensionQ') setComprehensionInteractiveState(state.ui.wordRects, state.ui.hoveredWord);
+    else if (item.kind === 'sentenceRead') setSentenceInteractiveState(state.ui.wordRects, state.ui.hoveredWord);
+  }
+
+  drawQuestionPanel(ctx, panelX, panelY, panelW, panelH, (ctx, x, y, w, h) => {
+    handler.renderPanel(ctx, item, x, y, w, h);
+  });
+
   state.ui.optionRects = drawOptionButtons(
     ctx,
-    item,
     state.options,
     state.selectedIndex,
     panelX,
     panelY,
     panelW,
+    (ctx, option, x, y, w, h) => {
+      handler.renderOption(ctx, option, x, y, w, h);
+    },
+    isReading ? { optY, compact: true } : undefined,
   );
 
   // ── Feedback: Rex speech bubble ──
   if (state.feedback) {
-    const bubbleText = state.feedback.ok ? 'ROAR! Great job!' : 'Hmm, listen again!';
-    drawSpeechBubble(ctx, rexPathX, rexPathY - 90, bubbleText, state.feedback.ok);
+    drawSpeechBubble(ctx, rexPathX, rexPathY - 90, state.feedback.text, state.feedback.ok);
   }
 
   // ── Particles ──
@@ -103,11 +131,24 @@ function drawProgressPath(ctx: CanvasRenderingContext2D, state: GameState): void
     ctx.fill();
   }
 
+  // Dino footprint trail (behind Rex's current position)
+  ctx.font = '10px serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(62,39,35,0.15)';
+  const rexP = clamp(state.sessionTokens / state.missionTarget, 0, 1);
+  for (let i = 1; i <= state.sessionTokens && i <= state.missionTarget; i++) {
+    const fp = i / state.missionTarget;
+    if (fp <= rexP) {
+      const fpx = pathX0 + pathW * fp;
+      ctx.fillText('🐾', fpx, pathY + pathH / 2 + 4);
+    }
+  }
+
   // Goal flag
   ctx.fillStyle = PALETTE.gold;
   ctx.font = '16px serif';
   ctx.textAlign = 'center';
-  ctx.fillText('⭐', pathX0 + pathW, pathY - 6);
+  ctx.fillText('\u2b50', pathX0 + pathW, pathY - 6);
   ctx.textAlign = 'left';
 
   ctx.restore();

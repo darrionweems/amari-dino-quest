@@ -2,11 +2,11 @@ import { LOGICAL_W, LOGICAL_H, font, PALETTE } from '../constants.js';
 import { drawRoundedRect } from '../render/canvas.js';
 import { drawBackground, drawAmbient } from '../render/background.js';
 import { drawRex } from '../render/dino-guide.js';
-import { getAct } from '../content/worlds.js';
+import { getPhase } from '../content/worlds.js';
 import type { GameState, Rect } from '../types.js';
 
 export function renderMenu(ctx: CanvasRenderingContext2D, state: GameState): Rect[] {
-  const palette = getAct('hatchling-camp').palette;
+  const palette = getPhase('hatchling-hatchery').palette;
   drawBackground(ctx, palette, state.t / 1000);
   drawAmbient(ctx, state.t / 1000);
 

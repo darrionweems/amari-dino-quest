@@ -1,0 +1,42 @@
+[
+  {
+    "phase": "hatchling-hatchery",
+    "mission": 1,
+    "name": "First Sounds",
+    "warmUp": "Welcome to the Hatchery, Explorer Amari! Let's learn some sounds!",
+    "letterSet": ["m", "s", "a"],
+    "wordSet": ["mat", "sat"],
+    "starsToComplete": 6,
+    "masteryGate": { "skill": "letter-sound-correspondence", "threshold": 0.7, "minTrials": 4 }
+  },
+  {
+    "phase": "hatchling-hatchery",
+    "mission": 2,
+    "name": "Sound Safari",
+    "warmUp": "The baby dinos are chirping new sounds!",
+    "letterSet": ["m", "s", "a", "t", "p"],
+    "wordSet": ["mat", "sat", "tap", "map"],
+    "starsToComplete": 8,
+    "masteryGate": { "skill": "initial-sound-isolation", "threshold": 0.75, "minTrials": 4 }
+  },
+  {
+    "phase": "hatchling-hatchery",
+    "mission": 3,
+    "name": "Rhyme Time",
+    "warmUp": "Listen for words that sound alike!",
+    "letterSet": ["m", "s", "a", "t", "p", "n"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "nap"],
+    "starsToComplete": 10,
+    "masteryGate": { "skill": "rhyme-recognition", "threshold": 0.8, "minTrials": 5 }
+  },
+  {
+    "phase": "hatchling-hatchery",
+    "mission": 4,
+    "name": "Sound Mastery",
+    "warmUp": "Final challenge! Show your sound skills!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "pin", "nap", "sit", "tin", "tip", "sip", "pit"],
+    "starsToComplete": 12,
+    "masteryGate": { "skill": "phoneme-matching", "threshold": 0.85, "minTrials": 6 }
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 1,
+    "name": "First Stories",
+    "warmUp": "R-controlled vowels change the sound! ar, or — car, star, corn, fork!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g"],
+    "wordSet": ["car", "star", "farm", "bark", "park", "dark", "card", "yard", "corn", "fork", "horn", "born", "sort", "fort"],
+    "starsToComplete": 8,
+    "masteryGate": { "skill": "passage-fluency", "threshold": 0.7, "minTrials": 4 }
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 2,
+    "name": "Story Stones",
+    "warmUp": "er, ir, and ur all say the same sound! bird, fern, burn!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l"],
+    "wordSet": ["fern", "bird", "girl", "dirt", "burn", "turn", "hurt", "curl", "car", "star", "corn", "fork"],
+    "starsToComplete": 10,
+    "masteryGate": { "skill": "passage-fluency", "threshold": 0.75, "minTrials": 5 }
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 3,
+    "name": "Ridge Runner",
+    "warmUp": "Two-syllable words! Clap the parts: kit-ten, rab-bit, sun-set!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w"],
+    "wordSet": ["kitten", "rabbit", "sunset", "muffin", "basket", "puppet", "napkin", "button", "mitten", "ribbon"],
+    "starsToComplete": 12,
+    "masteryGate": { "skill": "story-comprehension", "threshold": 0.8, "minTrials": 5 }
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 4,
+    "name": "Ridge Champion",
+    "warmUp": "Mix it all together! R-controlled + multi-syllable + passages!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w"],
+    "wordSet": ["car", "star", "farm", "bird", "girl", "burn", "turn", "kitten", "rabbit", "sunset", "muffin", "basket", "insect", "picnic"],
+    "starsToComplete": 15,
+    "masteryGate": { "skill": "story-comprehension", "threshold": 0.85, "minTrials": 6 }
+  }
+]
