@@ -1,8 +1,8 @@
 import { LOGICAL_W, LOGICAL_H, font, PALETTE } from '../constants.js';
 import { drawRoundedRect } from './canvas.js';
-import { ACTS, isActUnlocked } from '../content/worlds.js';
+import { PHASES, isPhaseUnlocked } from '../content/worlds.js';
 import type { GameState, Rect } from '../types.js';
-import { getActCompletionCount } from '../engine/progression.js';
+import { getPhaseCompletionCount } from '../engine/progression.js';
 
 interface ZoneLayout {
   x: number;
@@ -10,15 +10,16 @@ interface ZoneLayout {
   w: number;
   h: number;
   color: string;
-  label: string;
 }
 
 const ZONE_LAYOUTS: ZoneLayout[] = [
-  { x: 60, y: 160, w: 160, h: 140, color: '#4CAF50', label: '' },
-  { x: 250, y: 120, w: 160, h: 140, color: '#4A90B8', label: '' },
-  { x: 440, y: 160, w: 160, h: 140, color: '#6B8B4A', label: '' },
-  { x: 630, y: 120, w: 160, h: 140, color: '#FF6B35', label: '' },
-  { x: 760, y: 200, w: 160, h: 140, color: '#9B6BFF', label: '' },
+  { x: 22, y: 180, w: 118, h: 110, color: '#6B8B6B' },   // 0: Placement Cave
+  { x: 152, y: 135, w: 118, h: 110, color: '#4CAF50' },   // 1: Hatchling Hatchery
+  { x: 282, y: 175, w: 118, h: 110, color: '#4A90B8' },   // 2: Bone Builder Basin
+  { x: 412, y: 135, w: 118, h: 110, color: '#6B8B4A' },   // 3: Swamp of Digraphs
+  { x: 542, y: 175, w: 118, h: 110, color: '#FF6B35' },   // 4: Volcano of Long Vowels
+  { x: 672, y: 135, w: 118, h: 110, color: '#8B6B4A' },   // 5: Raptor Story Ridge
+  { x: 802, y: 175, w: 118, h: 110, color: '#9B6BFF' },   // 6: Dino Discovery Lab
 ];
 
 export function drawWorldMap(
@@ -40,12 +41,12 @@ export function drawWorldMap(
 
   // ── Title ──
   ctx.fillStyle = PALETTE.white;
-  ctx.font = font(900, 32);
+  ctx.font = font(900, 30);
   ctx.textAlign = 'center';
-  ctx.fillText("Amari's Expedition Map", LOGICAL_W / 2, 50);
-  ctx.font = font(600, 16);
+  ctx.fillText("Amari's Expedition Map", LOGICAL_W / 2, 45);
+  ctx.font = font(600, 14);
   ctx.fillStyle = 'rgba(255,248,225,0.7)';
-  ctx.fillText('Choose your next adventure!', LOGICAL_W / 2, 75);
+  ctx.fillText('Choose your next adventure!', LOGICAL_W / 2, 68);
   ctx.textAlign = 'left';
 
   // ── Footprint path connecting zones ──
@@ -54,7 +55,7 @@ export function drawWorldMap(
   ctx.lineWidth = 3;
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
-  for (let i = 0; i < ACTS.length; i++) {
+  for (let i = 0; i < PHASES.length; i++) {
     const z = ZONE_LAYOUTS[i];
     const cx = z.x + z.w / 2;
     const cy = z.y + z.h / 2;
@@ -65,12 +66,12 @@ export function drawWorldMap(
   ctx.setLineDash([]);
   ctx.restore();
 
-  // ── Act Zones ──
-  for (let i = 0; i < ACTS.length; i++) {
-    const act = ACTS[i];
+  // ── Phase Zones ──
+  for (let i = 0; i < PHASES.length; i++) {
+    const phase = PHASES[i];
     const layout = ZONE_LAYOUTS[i];
-    const unlocked = isActUnlocked(act.id, state.fossilTokens);
-    const completed = getActCompletionCount(act.id, state.completedMissions);
+    const unlocked = isPhaseUnlocked(phase.id, state.fossilTokens, state.placement);
+    const completed = getPhaseCompletionCount(phase.id, state.completedMissions);
 
     const zx = layout.x;
     const zy = layout.y;
@@ -86,46 +87,55 @@ export function drawWorldMap(
 
     // Island shape
     ctx.fillStyle = layout.color;
-    drawRoundedRect(ctx, zx, zy, zw, zh, 20);
+    drawRoundedRect(ctx, zx, zy, zw, zh, 18);
     ctx.fill();
 
     // Inner highlight
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    drawRoundedRect(ctx, zx + 4, zy + 4, zw - 8, zh - 12, 16);
+    drawRoundedRect(ctx, zx + 3, zy + 3, zw - 6, zh - 10, 14);
     ctx.fill();
 
-    // Act name
+    // Phase name
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = font(800, 16);
+    ctx.font = font(800, 13);
     ctx.textAlign = 'center';
-    ctx.fillText(act.name, zx + zw / 2, zy + 30);
+    ctx.fillText(phase.name, zx + zw / 2, zy + 24);
 
-    // Progress dots
-    const dotY = zy + 55;
-    const dotGap = 20;
-    const dotsStartX = zx + zw / 2 - ((act.missionCount - 1) * dotGap) / 2;
-    for (let m = 0; m < act.missionCount; m++) {
-      const dx = dotsStartX + m * dotGap;
-      const isComplete = completed > m;
-      ctx.fillStyle = isComplete ? PALETTE.gold : 'rgba(255,255,255,0.3)';
-      ctx.beginPath();
-      ctx.arc(dx, dotY, 6, 0, Math.PI * 2);
-      ctx.fill();
-      if (isComplete) {
-        ctx.fillStyle = '#3E2723';
-        ctx.font = font(900, 10);
-        ctx.fillText('✓', dx, dotY + 3);
+    // Phase 0 special: compass icon instead of progress dots
+    if (phase.missionCount === 0) {
+      ctx.font = '28px serif';
+      ctx.fillText('\ud83e\udded', zx + zw / 2, zy + 60);
+      ctx.font = font(500, 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillText('Placement', zx + zw / 2, zy + 85);
+    } else {
+      // Progress dots
+      const dotY = zy + 50;
+      const dotGap = 18;
+      const dotsStartX = zx + zw / 2 - ((phase.missionCount - 1) * dotGap) / 2;
+      for (let m = 0; m < phase.missionCount; m++) {
+        const dx = dotsStartX + m * dotGap;
+        const isComplete = completed > m;
+        ctx.fillStyle = isComplete ? PALETTE.gold : 'rgba(255,255,255,0.3)';
+        ctx.beginPath();
+        ctx.arc(dx, dotY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        if (isComplete) {
+          ctx.fillStyle = '#3E2723';
+          ctx.font = font(900, 9);
+          ctx.fillText('\u2713', dx, dotY + 3);
+        }
       }
     }
 
     // Lock icon if locked
     if (!unlocked) {
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.font = '32px serif';
-      ctx.fillText('🔒', zx + zw / 2, zy + zh - 25);
-      ctx.font = font(600, 12);
+      ctx.font = '26px serif';
+      ctx.fillText('\ud83d\udd12', zx + zw / 2, zy + zh - 22);
+      ctx.font = font(600, 11);
       ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.fillText(`${act.unlockCost} 🦴`, zx + zw / 2, zy + zh - 8);
+      ctx.fillText(`${phase.unlockCost} \ud83e\uddb4`, zx + zw / 2, zy + zh - 6);
     }
 
     ctx.textAlign = 'left';

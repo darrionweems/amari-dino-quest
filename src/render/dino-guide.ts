@@ -184,7 +184,7 @@ function drawRexMouth(
   }
 }
 
-// Rex's speech bubble
+// Rex's speech bubble — supports longer text
 export function drawSpeechBubble(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -194,13 +194,13 @@ export function drawSpeechBubble(
 ): void {
   ctx.save();
 
-  const maxWidth = 220;
+  const maxWidth = 280;
   ctx.font = '700 16px ui-rounded, system-ui, sans-serif';
   const measured = ctx.measureText(text);
   const textW = Math.min(measured.width, maxWidth);
-  const padX = 14;
+  const padX = 16;
   const bubbleW = textW + padX * 2;
-  const bubbleH = 32;
+  const bubbleH = 36;
   const bubbleX = x - bubbleW / 2;
   const bubbleY = y - bubbleH;
 

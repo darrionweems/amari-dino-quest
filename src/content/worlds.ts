@@ -1,10 +1,26 @@
-import type { ActDef, ActId } from '../types.js';
+import type { PhaseDef, PhaseId, PlacementResult } from '../types.js';
 
-export const ACTS: ActDef[] = [
+export const PHASES: PhaseDef[] = [
   {
-    id: 'hatchling-camp',
-    name: 'Hatchling Camp',
-    subtitle: 'Lush green starter jungle',
+    id: 'placement-cave',
+    num: 0,
+    name: 'Placement Cave',
+    subtitle: 'Find your starting point',
+    unlockCost: 0,
+    missionCount: 0, // handled by placement system
+    palette: {
+      sky1: '#6B7B6B',
+      sky2: '#4A5A4A',
+      ground: '#5A5A5A',
+      accent: '#8B8B6B',
+      foliage: '#3A4A3A',
+    },
+  },
+  {
+    id: 'hatchling-hatchery',
+    num: 1,
+    name: 'Hatchling Hatchery',
+    subtitle: 'Phonemic awareness & letter sounds',
     unlockCost: 0,
     missionCount: 4,
     palette: {
@@ -16,9 +32,10 @@ export const ACTS: ActDef[] = [
     },
   },
   {
-    id: 'valley-expedition',
-    name: 'Valley Expedition',
-    subtitle: 'River canyon & waterfalls',
+    id: 'bone-builder-basin',
+    num: 2,
+    name: 'Bone Builder Basin',
+    subtitle: 'Short vowels, CVC words & spelling',
     unlockCost: 15,
     missionCount: 4,
     palette: {
@@ -30,9 +47,10 @@ export const ACTS: ActDef[] = [
     },
   },
   {
-    id: 'jungle-ruins',
-    name: 'Jungle Ruins',
-    subtitle: 'Ancient overgrown temples',
+    id: 'swamp-of-digraphs',
+    num: 3,
+    name: 'Swamp of Digraphs',
+    subtitle: 'Digraphs & consonant blends',
     unlockCost: 35,
     missionCount: 4,
     palette: {
@@ -44,9 +62,10 @@ export const ACTS: ActDef[] = [
     },
   },
   {
-    id: 'volcano-ridge',
-    name: 'Volcano Ridge',
-    subtitle: 'Smoking mountain peaks',
+    id: 'volcano-of-long-vowels',
+    num: 4,
+    name: 'Volcano of Long Vowels',
+    subtitle: 'Silent-e, vowel teams & heart words',
     unlockCost: 60,
     missionCount: 4,
     palette: {
@@ -58,10 +77,26 @@ export const ACTS: ActDef[] = [
     },
   },
   {
-    id: 'eclipse-nest',
-    name: 'Eclipse Nest',
-    subtitle: 'Glowing crystals at night',
+    id: 'raptor-story-ridge',
+    num: 5,
+    name: 'Raptor Story Ridge',
+    subtitle: 'Complex vowels, word parts & fluency',
     unlockCost: 90,
+    missionCount: 4,
+    palette: {
+      sky1: '#8B6B5A',
+      sky2: '#6B4A3A',
+      ground: '#7A5A3A',
+      accent: '#D4A574',
+      foliage: '#4A3A1E',
+    },
+  },
+  {
+    id: 'dino-discovery-lab',
+    num: 6,
+    name: 'Dino Discovery Lab',
+    subtitle: 'Multisyllable words, meaning & stories',
+    unlockCost: 120,
     missionCount: 4,
     palette: {
       sky1: '#2A1A4A',
@@ -73,15 +108,21 @@ export const ACTS: ActDef[] = [
   },
 ];
 
-export function getAct(id: ActId): ActDef {
-  return ACTS.find((a) => a.id === id)!;
+export function getPhase(id: PhaseId): PhaseDef {
+  return PHASES.find((p) => p.id === id)!;
 }
 
-export function getActIndex(id: ActId): number {
-  return ACTS.findIndex((a) => a.id === id);
+export function getPhaseIndex(id: PhaseId): number {
+  return PHASES.findIndex((p) => p.id === id);
 }
 
-export function isActUnlocked(id: ActId, fossilTokens: number): boolean {
-  const act = getAct(id);
-  return fossilTokens >= act.unlockCost;
+export function isPhaseUnlocked(
+  id: PhaseId,
+  fossilTokens: number,
+  placement: PlacementResult | null = null,
+): boolean {
+  const phase = getPhase(id);
+  if (fossilTokens >= phase.unlockCost) return true;
+  if (!placement) return false;
+  return phase.num <= getPhase(placement.startingPhase).num;
 }

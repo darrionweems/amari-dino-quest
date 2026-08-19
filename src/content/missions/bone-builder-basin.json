@@ -1,0 +1,62 @@
+[
+  {
+    "phase": "bone-builder-basin",
+    "mission": 1,
+    "name": "Building Blocks",
+    "warmUp": "Welcome to the Basin! Let's build words from bones!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i"],
+    "wordSet": ["pin", "sit", "tin", "tip", "sip", "pit"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "cvc-blending", "count": 6, "role": "primary" },
+      { "kind": "soundMatch", "skill": "letter-sound-correspondence", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "simple-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "cvc-blending", "threshold": 0.75, "minTrials": 4 }]
+  },
+  {
+    "phase": "bone-builder-basin",
+    "mission": 2,
+    "name": "Word Excavation",
+    "warmUp": "New fossils found! Dig up these words!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i", "d", "g", "o"],
+    "wordSet": ["dog", "got", "dot", "dig", "pod", "nod", "gap"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "cvc-blending", "count": 6, "role": "primary" },
+      { "kind": "onsetRime", "skill": "onset-rime-blending", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "simple-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "cvc-blending", "threshold": 0.8, "minTrials": 5 }]
+  },
+  {
+    "phase": "bone-builder-basin",
+    "mission": 3,
+    "name": "Bone Puzzle",
+    "warmUp": "Piece together the bone puzzles to read new words!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i", "d", "g", "o"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "dog", "got", "dot", "dig", "pod", "nod", "gap"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "letterDrag", "skill": "cvc-encoding", "count": 6, "role": "primary" },
+      { "kind": "blendWord", "skill": "cvc-blending", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "simple-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "cvc-encoding", "threshold": 0.8, "minTrials": 5 }]
+  },
+  {
+    "phase": "bone-builder-basin",
+    "mission": 4,
+    "name": "Basin Champion",
+    "warmUp": "Master all the Basin words, Explorer Amari!",
+    "letterSet": ["m", "s", "a", "t", "p", "n", "i", "d", "g", "o"],
+    "wordSet": ["mat", "sat", "tap", "map", "pan", "pin", "nap", "sit", "tin", "tip", "sip", "pit", "dog", "got", "god", "dot", "dig", "pod", "nod", "gap"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "sentenceRead", "skill": "simple-sentence-reading", "count": 6, "role": "primary" },
+      { "kind": "blendWord", "skill": "cvc-blending", "count": 2, "role": "review" },
+      { "kind": "sentenceComplete", "skill": "sentence-completion", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "simple-sentence-reading", "threshold": 0.85, "minTrials": 6 }]
+  }
+]

@@ -1,22 +1,30 @@
-import { font, PALETTE } from '../constants.js';
+import { PALETTE } from '../constants.js';
 import { drawRoundedRect } from './canvas.js';
-import type { Card, Rect } from '../types.js';
-import { ALL_WORDS } from '../content/words.js';
+import type { Rect } from '../types.js';
 
-// Stone tablet answer buttons
+export interface OptionButtonOpts {
+  /** Override Y position for option buttons (default: panelY + 150) */
+  optY?: number;
+  /** Use compact layout for reading activities: wider, shorter buttons */
+  compact?: boolean;
+}
+
+// Stone tablet answer buttons — generic shell, delegates content rendering
 export function drawOptionButtons(
   ctx: CanvasRenderingContext2D,
-  item: Card,
   options: string[],
   selectedIndex: number,
   panelX: number,
   panelY: number,
   panelW: number,
+  renderContent: (ctx: CanvasRenderingContext2D, option: string, x: number, y: number, w: number, h: number) => void,
+  opts?: OptionButtonOpts,
 ): Rect[] {
-  const optY = panelY + 150;
-  const optW = 190;
-  const optH = 120;
-  const gap = 24;
+  const compact = opts?.compact ?? false;
+  const optY = opts?.optY ?? panelY + 150;
+  const optW = compact ? 220 : 190;
+  const optH = compact ? 90 : 120;
+  const gap = compact ? 16 : 24;
   const startX = panelX + (panelW - (optW * 3 + gap * 2)) / 2;
   const rects: Rect[] = [];
 
@@ -52,30 +60,8 @@ export function drawOptionButtons(
       ctx.stroke();
     }
 
-    // ── Text content ──
-    ctx.fillStyle = PALETTE.text;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    if (item.kind === 'soundMatch') {
-      // Large single letter
-      ctx.font = font(900, 64);
-      ctx.fillText(options[i], x + optW / 2, y + optH / 2);
-    } else {
-      // Word with emoji
-      const w = options[i];
-      const wordDef = ALL_WORDS.find((dw) => dw.word === w);
-      const emoji = wordDef?.emoji ?? '⭐';
-
-      ctx.font = '32px serif';
-      ctx.fillText(emoji, x + optW / 2, y + 40);
-      ctx.font = font(900, 40);
-      ctx.fillStyle = PALETTE.text;
-      ctx.fillText(w, x + optW / 2, y + 84);
-    }
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
+    // ── Kind-specific content ──
+    renderContent(ctx, options[i], x, y, optW, optH);
   }
 
   ctx.restore();

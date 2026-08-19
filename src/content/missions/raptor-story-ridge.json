@@ -1,0 +1,69 @@
+[
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 1,
+    "name": "First Stories",
+    "warmUp": "R-controlled vowels change the sound! ar, or — car, star, corn, fork!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g"],
+    "wordSet": ["car", "star", "farm", "bark", "park", "dark", "card", "yard", "corn", "fork", "horn", "born", "sort", "fort"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "r-controlled-decoding", "count": 6, "role": "primary" },
+      { "kind": "wordSort", "skill": "r-controlled-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "passage-fluency", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "r-controlled-decoding", "threshold": 0.75, "minTrials": 6 }]
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 2,
+    "name": "Dino Diphthongs",
+    "warmUp": "Two vowels can make a sliding sound! oi, oy, ou, and ow — coin, toy, cloud, cow!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "p", "d", "o", "n", "l", "w", "y"],
+    "wordSet": ["coin", "boil", "soil", "point", "join", "toy", "boy", "joy", "cloud", "round", "sound", "shout"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "diphthong-decoding", "count": 6, "role": "primary" },
+      { "kind": "wordSort", "skill": "diphthong-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "passage-fluency", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "diphthong-decoding", "threshold": 0.75, "minTrials": 6 }]
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 3,
+    "name": "Ridge Runner",
+    "warmUp": "Two-syllable words! Clap the parts: kit-ten, rab-bit, sun-set!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w"],
+    "wordSet": ["kitten", "rabbit", "sunset", "muffin", "basket", "puppet", "napkin", "button", "jumped", "helped", "rested", "playing", "wishes", "boxes"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "multisyllable-decoding", "count": 3, "role": "primary" },
+      { "kind": "blendWord", "skill": "inflectional-ending-decoding", "count": 3, "role": "primary" },
+      { "kind": "sentenceRead", "skill": "passage-fluency", "count": 2, "role": "connected-text" },
+      { "kind": "sentenceComplete", "skill": "sentence-completion", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [
+      { "skill": "multisyllable-decoding", "threshold": 0.75, "minTrials": 3 },
+      { "skill": "inflectional-ending-decoding", "threshold": 0.75, "minTrials": 3 }
+    ]
+  },
+  {
+    "phase": "raptor-story-ridge",
+    "mission": 4,
+    "name": "Ridge Champion",
+    "warmUp": "Mix it all together! R-controlled + multi-syllable + passages!",
+    "letterSet": ["c", "s", "t", "a", "r", "f", "m", "b", "k", "p", "d", "o", "n", "h", "g", "e", "i", "u", "l", "w"],
+    "wordSet": ["car", "star", "farm", "bird", "girl", "burn", "turn", "kitten", "rabbit", "sunset", "muffin", "basket", "insect", "picnic"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "passageRead", "skill": "passage-fluency", "count": 4, "role": "primary" },
+      { "kind": "comprehensionQ", "skill": "story-comprehension", "count": 4, "role": "primary" },
+      { "kind": "blendWord", "skill": "r-controlled-decoding", "count": 2, "role": "review" }
+    ],
+    "masteryGates": [
+      { "skill": "passage-fluency", "threshold": 0.8, "minTrials": 4 },
+      { "skill": "story-comprehension", "threshold": 0.8, "minTrials": 4 }
+    ]
+  }
+]

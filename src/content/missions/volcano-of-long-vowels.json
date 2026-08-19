@@ -1,0 +1,62 @@
+[
+  {
+    "phase": "volcano-of-long-vowels",
+    "mission": 1,
+    "name": "Warm Approach",
+    "warmUp": "The volcano glows! Silent-e makes vowels say their name! cake, bike, home!",
+    "letterSet": ["c", "k", "m", "l", "b", "n", "g", "t", "a", "e", "i", "o"],
+    "wordSet": ["cake", "make", "lake", "bake", "name", "came", "game", "gate", "late"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "silent-e-decoding", "count": 6, "role": "primary" },
+      { "kind": "wordSort", "skill": "silent-e-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "long-vowel-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "silent-e-decoding", "threshold": 0.7, "minTrials": 4 }]
+  },
+  {
+    "phase": "volcano-of-long-vowels",
+    "mission": 2,
+    "name": "Lava Letters",
+    "warmUp": "More silent-e words! long-i and long-o light up the lava!",
+    "letterSet": ["c", "k", "m", "l", "b", "n", "g", "t", "a", "e", "i", "o", "r", "d", "h", "p", "f", "s", "u"],
+    "wordSet": ["bike", "like", "ride", "hide", "time", "line", "mine", "fine", "home", "hope", "bone", "note", "nose", "rope", "rose", "cute", "tube", "huge"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "silent-e-decoding", "count": 6, "role": "primary" },
+      { "kind": "wordSort", "skill": "silent-e-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "long-vowel-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "silent-e-decoding", "threshold": 0.75, "minTrials": 5 }]
+  },
+  {
+    "phase": "volcano-of-long-vowels",
+    "mission": 3,
+    "name": "Fire Bridge",
+    "warmUp": "Vowel teams! ai and ay say long-a! ee and ea say long-e!",
+    "letterSet": ["c", "k", "m", "l", "b", "n", "g", "t", "a", "e", "i", "o", "r", "d", "h", "p", "f", "s", "u", "w", "y"],
+    "wordSet": ["rain", "tail", "mail", "pail", "wait", "play", "stay", "day", "say", "seed", "feed", "need", "tree", "free", "meat", "heat", "read", "team"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "vowel-team-decoding", "count": 6, "role": "primary" },
+      { "kind": "wordSort", "skill": "vowel-team-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "long-vowel-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "vowel-team-decoding", "threshold": 0.8, "minTrials": 5 }]
+  },
+  {
+    "phase": "volcano-of-long-vowels",
+    "mission": 4,
+    "name": "Summit Victor",
+    "warmUp": "oa and ow say long-o! boat, coat, grow, show! Master all the long vowels!",
+    "letterSet": ["c", "k", "m", "l", "b", "n", "g", "t", "a", "e", "i", "o", "r", "d", "h", "p", "f", "s", "u", "w", "y"],
+    "wordSet": ["boat", "coat", "goat", "road", "load", "grow", "show", "snow", "blow", "cake", "bike", "home", "rain", "seed", "meat"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "sentenceRead", "skill": "long-vowel-sentence-reading", "count": 6, "role": "primary" },
+      { "kind": "blendWord", "skill": "vowel-team-decoding", "count": 2, "role": "review" },
+      { "kind": "sightWord", "skill": "sight-word-recognition", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "long-vowel-sentence-reading", "threshold": 0.85, "minTrials": 6 }]
+  }
+]

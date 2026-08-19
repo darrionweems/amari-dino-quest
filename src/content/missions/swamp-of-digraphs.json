@@ -1,0 +1,62 @@
+[
+  {
+    "phase": "swamp-of-digraphs",
+    "mission": 1,
+    "name": "Swamp Entrance",
+    "warmUp": "New letter combos hide in the swamp! sh and ch make special sounds!",
+    "letterSet": ["sh", "ch", "s", "c", "h", "i", "p", "n", "o", "t", "a"],
+    "wordSet": ["ship", "shop", "shed", "shin", "shut", "chip", "chop", "chin", "chat"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "digraph-decoding", "count": 6, "role": "primary" },
+      { "kind": "soundMatch", "skill": "letter-sound-correspondence", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "digraph-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "digraph-decoding", "threshold": 0.75, "minTrials": 4 }]
+  },
+  {
+    "phase": "swamp-of-digraphs",
+    "mission": 2,
+    "name": "Bug Bog",
+    "warmUp": "More combos in the bog! th and wh have their own sounds!",
+    "letterSet": ["sh", "ch", "th", "wh", "s", "c", "h", "i", "p", "n", "t", "a", "e", "m"],
+    "wordSet": ["thin", "than", "them", "then", "this", "that", "whip", "when", "fish", "dish", "wish"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "digraph-decoding", "count": 6, "role": "primary" },
+      { "kind": "phonemeSegment", "skill": "phoneme-matching", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "digraph-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "digraph-decoding", "threshold": 0.8, "minTrials": 5 }]
+  },
+  {
+    "phase": "swamp-of-digraphs",
+    "mission": 3,
+    "name": "Murky Letters",
+    "warmUp": "ck makes one sound! And watch for blends at the end of words!",
+    "letterSet": ["sh", "ch", "th", "wh", "ck", "s", "c", "h", "i", "p", "n", "t", "a", "e", "m", "d", "u", "o", "b", "r", "k"],
+    "wordSet": ["duck", "back", "kick", "lock", "rock", "sock", "pick", "neck", "bath", "path", "math", "much", "rich"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "letterDrag", "skill": "digraph-encoding", "count": 6, "role": "primary" },
+      { "kind": "blendWord", "skill": "digraph-decoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "digraph-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "digraph-encoding", "threshold": 0.8, "minTrials": 5 }]
+  },
+  {
+    "phase": "swamp-of-digraphs",
+    "mission": 4,
+    "name": "Swamp Master",
+    "warmUp": "Consonant blends: two letters, two sounds! st, sn, fl, fr, cl, cr, dr, tr!",
+    "letterSet": ["sh", "ch", "th", "wh", "ck", "s", "c", "h", "i", "p", "n", "t", "a", "e", "m", "d", "u", "o", "b", "r", "k", "l", "f", "g", "w"],
+    "wordSet": ["stop", "snap", "spin", "spot", "step", "skip", "flag", "flat", "flip", "frog", "clap", "crab", "drum", "drip", "drop", "trip", "trap", "grab", "grin", "desk", "lamp", "jump", "best", "nest", "rest", "fast"],
+    "starsToComplete": 10,
+    "activityPlan": [
+      { "kind": "blendWord", "skill": "blend-decoding", "count": 6, "role": "primary" },
+      { "kind": "letterDrag", "skill": "digraph-encoding", "count": 2, "role": "review" },
+      { "kind": "sentenceRead", "skill": "digraph-sentence-reading", "count": 2, "role": "connected-text" }
+    ],
+    "masteryGates": [{ "skill": "blend-decoding", "threshold": 0.85, "minTrials": 6 }]
+  }
+]
