@@ -1,4 +1,4 @@
-import type { Card, GameState, SkillId, SkillProficiency } from '../types.js';
+import type { Card, GameState, MasteryGate, SkillId, SkillProficiency } from '../types.js';
 
 const ROLLING_WINDOW = 10;
 
@@ -6,30 +6,23 @@ export function recordTrial(state: GameState, skill: SkillId, correct: boolean):
   const existing: SkillProficiency = state.skillProficiencies[skill] ?? {
     correct: 0,
     total: 0,
-    recentCorrect: 0,
-    recentTotal: 0,
+    recentOutcomes: [],
   };
 
   existing.total += 1;
-  existing.recentTotal = Math.min(existing.recentTotal + 1, ROLLING_WINDOW);
-
   if (correct) {
     existing.correct += 1;
-    existing.recentCorrect = Math.min(existing.recentCorrect + 1, ROLLING_WINDOW);
-  } else {
-    // On wrong, decay recent correct proportionally within window
-    if (existing.recentTotal >= ROLLING_WINDOW) {
-      existing.recentCorrect = Math.max(0, existing.recentCorrect - 1);
-    }
   }
+  existing.recentOutcomes = [...existing.recentOutcomes, correct].slice(-ROLLING_WINDOW);
 
   state.skillProficiencies[skill] = existing;
 }
 
 export function getSkillAccuracy(state: GameState, skill: SkillId): number {
   const p = state.skillProficiencies[skill];
-  if (!p || p.recentTotal === 0) return 0;
-  return p.recentCorrect / p.recentTotal;
+  if (!p || p.recentOutcomes.length === 0) return 0;
+  const recentCorrect = p.recentOutcomes.filter(Boolean).length;
+  return recentCorrect / p.recentOutcomes.length;
 }
 
 export function isSkillMastered(
@@ -40,19 +33,28 @@ export function isSkillMastered(
 ): boolean {
   const p = state.skillProficiencies[skill];
   if (!p) return false;
-  if (p.recentTotal < minTrials) return false;
-  return (p.recentCorrect / p.recentTotal) >= threshold;
+  if (p.recentOutcomes.length < minTrials) return false;
+  return getSkillAccuracy(state, skill) >= threshold;
 }
 
-// Get mastery progress for the current mission (0-1)
-export function getMissionMasteryProgress(state: GameState): number {
-  // Use session accuracy as mastery proxy
-  const total = state.sessionTokens + state.mistakes;
-  if (total === 0) return 0;
-  const accuracy = state.sessionTokens / Math.max(total, 1);
-  const progressByCount = Math.min(state.sessionTokens / state.missionTarget, 1);
-  // Weight: 70% count progress, 30% accuracy bonus
-  return Math.min(progressByCount * 0.7 + accuracy * 0.3, 1);
+export function areMasteryGatesMet(state: GameState, gates: MasteryGate[]): boolean {
+  return gates.every((gate) => isSkillMastered(state, gate.skill, gate.threshold, gate.minTrials));
+}
+
+// Get mastery progress for the current mission (0-1), independent from reward tokens.
+export function getMissionMasteryProgress(state: GameState, gates: MasteryGate[] = []): number {
+  const trialProgress = Math.min(state.sessionAttempts / Math.max(state.missionTarget, 1), 1);
+  if (gates.length === 0) return trialProgress;
+
+  const gateProgress = gates.reduce((sum, gate) => {
+    const p = state.skillProficiencies[gate.skill];
+    const recentCount = p?.recentOutcomes.length ?? 0;
+    const countProgress = Math.min(recentCount / gate.minTrials, 1);
+    const accuracyProgress = Math.min(getSkillAccuracy(state, gate.skill) / gate.threshold, 1);
+    return sum + Math.min(countProgress, accuracyProgress);
+  }, 0) / gates.length;
+
+  return Math.min(trialProgress * 0.4 + gateProgress * 0.6, 1);
 }
 
 // Determine the skill being practiced for the current card

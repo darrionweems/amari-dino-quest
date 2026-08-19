@@ -1,4 +1,4 @@
-import type { PhaseDef, PhaseId } from '../types.js';
+import type { PhaseDef, PhaseId, PlacementResult } from '../types.js';
 
 export const PHASES: PhaseDef[] = [
   {
@@ -20,7 +20,7 @@ export const PHASES: PhaseDef[] = [
     id: 'hatchling-hatchery',
     num: 1,
     name: 'Hatchling Hatchery',
-    subtitle: 'Sounds, rhymes & syllables',
+    subtitle: 'Phonemic awareness & letter sounds',
     unlockCost: 0,
     missionCount: 4,
     palette: {
@@ -35,7 +35,7 @@ export const PHASES: PhaseDef[] = [
     id: 'bone-builder-basin',
     num: 2,
     name: 'Bone Builder Basin',
-    subtitle: 'Build & read CVC words',
+    subtitle: 'Short vowels, CVC words & spelling',
     unlockCost: 15,
     missionCount: 4,
     palette: {
@@ -50,7 +50,7 @@ export const PHASES: PhaseDef[] = [
     id: 'swamp-of-digraphs',
     num: 3,
     name: 'Swamp of Digraphs',
-    subtitle: 'sh, ch, th & blends',
+    subtitle: 'Digraphs & consonant blends',
     unlockCost: 35,
     missionCount: 4,
     palette: {
@@ -65,7 +65,7 @@ export const PHASES: PhaseDef[] = [
     id: 'volcano-of-long-vowels',
     num: 4,
     name: 'Volcano of Long Vowels',
-    subtitle: 'Silent-e & vowel teams',
+    subtitle: 'Silent-e, vowel teams & heart words',
     unlockCost: 60,
     missionCount: 4,
     palette: {
@@ -80,7 +80,7 @@ export const PHASES: PhaseDef[] = [
     id: 'raptor-story-ridge',
     num: 5,
     name: 'Raptor Story Ridge',
-    subtitle: 'Read stories & answer questions',
+    subtitle: 'Complex vowels, word parts & fluency',
     unlockCost: 90,
     missionCount: 4,
     palette: {
@@ -95,7 +95,7 @@ export const PHASES: PhaseDef[] = [
     id: 'dino-discovery-lab',
     num: 6,
     name: 'Dino Discovery Lab',
-    subtitle: 'Passages & vocabulary',
+    subtitle: 'Multisyllable words, meaning & stories',
     unlockCost: 120,
     missionCount: 4,
     palette: {
@@ -116,7 +116,13 @@ export function getPhaseIndex(id: PhaseId): number {
   return PHASES.findIndex((p) => p.id === id);
 }
 
-export function isPhaseUnlocked(id: PhaseId, fossilTokens: number): boolean {
+export function isPhaseUnlocked(
+  id: PhaseId,
+  fossilTokens: number,
+  placement: PlacementResult | null = null,
+): boolean {
   const phase = getPhase(id);
-  return fossilTokens >= phase.unlockCost;
+  if (fossilTokens >= phase.unlockCost) return true;
+  if (!placement) return false;
+  return phase.num <= getPhase(placement.startingPhase).num;
 }

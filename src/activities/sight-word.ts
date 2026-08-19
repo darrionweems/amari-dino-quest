@@ -29,14 +29,14 @@ export const sightWordHandler: ActivityHandler = {
     return item.word!;
   },
 
-  renderPanel(ctx: CanvasRenderingContext2D, item: Card, x: number, y: number): void {
+  renderPanel(ctx: CanvasRenderingContext2D, _item: Card, x: number, y: number): void {
     ctx.fillStyle = PALETTE.text;
     ctx.font = font(800, 24);
-    ctx.fillText('Find this word:', x + 26, y + 44);
+    ctx.fillText('Listen, then find the word:', x + 26, y + 44);
 
     ctx.fillStyle = PALETTE.textLight;
-    ctx.font = font(900, 56);
-    ctx.fillText(item.word!, x + 26, y + 110);
+    ctx.font = font(900, 48);
+    ctx.fillText('🔊  Hear it again any time', x + 26, y + 110);
   },
 
   renderOption(ctx: CanvasRenderingContext2D, option: string, x: number, y: number, w: number, h: number): void {

@@ -1,4 +1,4 @@
-import type { PhaseId, MissionDef } from '../types.js';
+import type { MissionDef, PhaseId, PlacementResult } from '../types.js';
 import { PHASES, getPhaseIndex, isPhaseUnlocked } from '../content/worlds.js';
 
 import hatchlingHatchery from '../content/missions/hatchling-hatchery.json';
@@ -25,6 +25,10 @@ export function getMissionsForPhase(phase: PhaseId): MissionDef[] {
   return ALL_MISSIONS[phase] ?? [];
 }
 
+export function getAllMissions(): MissionDef[] {
+  return Object.values(ALL_MISSIONS).flatMap((missions) => missions ?? []);
+}
+
 export function missionKey(phase: PhaseId, mission: number): string {
   return `${phase}:${mission}`;
 }
@@ -34,8 +38,9 @@ export function isMissionUnlocked(
   mission: number,
   completedMissions: Set<string>,
   fossilTokens: number,
+  placement: PlacementResult | null = null,
 ): boolean {
-  if (!isPhaseUnlocked(phase, fossilTokens)) return false;
+  if (!isPhaseUnlocked(phase, fossilTokens, placement)) return false;
   if (mission === 1) return true;
   return completedMissions.has(missionKey(phase, mission - 1));
 }
@@ -43,10 +48,11 @@ export function isMissionUnlocked(
 export function getNextMission(
   completedMissions: Set<string>,
   fossilTokens: number,
+  placement: PlacementResult | null = null,
 ): { phase: PhaseId; mission: number } | null {
   for (const phase of PHASES) {
     if (phase.missionCount === 0) continue; // skip placement cave
-    if (!isPhaseUnlocked(phase.id, fossilTokens)) continue;
+    if (!isPhaseUnlocked(phase.id, fossilTokens, placement)) continue;
     for (let m = 1; m <= phase.missionCount; m++) {
       if (!completedMissions.has(missionKey(phase.id, m))) {
         return { phase: phase.id, mission: m };

@@ -12,3 +12,7 @@ export function getActivityHandler(kind: CardKind): ActivityHandler {
   if (!h) throw new Error(`No activity handler registered for kind: ${kind}`);
   return h;
 }
+
+export function getRegisteredActivityKinds(): CardKind[] {
+  return [...handlers.keys()];
+}

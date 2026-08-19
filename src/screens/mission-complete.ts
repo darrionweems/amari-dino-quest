@@ -32,8 +32,8 @@ export function renderMissionComplete(
   // ── Stats ──
   ctx.font = font(700, 20);
   ctx.fillStyle = 'rgba(62,39,35,0.8)';
-  ctx.fillText(`Fossil Tokens Earned: ${state.sessionTokens}`, LOGICAL_W / 2, 365);
-  ctx.fillText(`Best Streak: ${state.streak}`, LOGICAL_W / 2, 395);
+  ctx.fillText(`Reading Activities: ${state.sessionCorrect} / ${state.sessionAttempts}`, LOGICAL_W / 2, 365);
+  ctx.fillText(`Fossil Tokens Earned: ${state.sessionTokens}`, LOGICAL_W / 2, 395);
   if (state.mistakes > 0) {
     ctx.fillText(`Mistakes: ${state.mistakes}`, LOGICAL_W / 2, 425);
   }

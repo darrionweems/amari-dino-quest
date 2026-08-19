@@ -1,6 +1,15 @@
 // ── Core Content Types ──
 
-export type WordPattern = 'cvc' | 'ccvc' | 'cvcc' | 'ccvcc' | 'cvce' | 'cvvc' | 'multi';
+export type WordPattern =
+  | 'cvc'
+  | 'ccvc'
+  | 'cvcc'
+  | 'ccvcc'
+  | 'cvce'
+  | 'cvvc'
+  | 'r-controlled'
+  | 'diphthong'
+  | 'multi';
 
 export interface LetterDef {
   letter: string;
@@ -57,7 +66,17 @@ export interface MissionDef {
   letterSet: string[];
   wordSet: string[];
   starsToComplete: number;
-  masteryGate?: MasteryGate;
+  activityPlan: MissionActivityPlan[];
+  masteryGates: MasteryGate[];
+}
+
+export type MissionActivityRole = 'primary' | 'review' | 'connected-text';
+
+export interface MissionActivityPlan {
+  kind: CardKind;
+  skill: SkillId;
+  count: number;
+  role: MissionActivityRole;
 }
 
 // ── Skill System ──
@@ -84,7 +103,11 @@ export type SkillId =
   | 'vowel-team-decoding'
   | 'sight-word-recognition'
   | 'long-vowel-sentence-reading'
-  // Phase 5: Connected-text fluency
+  // Phase 5: Complex vowels, word parts + connected-text fluency
+  | 'r-controlled-decoding'
+  | 'diphthong-decoding'
+  | 'inflectional-ending-decoding'
+  | 'multisyllable-decoding'
   | 'passage-fluency'
   | 'story-comprehension'
   // Phase 6: Advanced text + vocabulary
@@ -102,6 +125,12 @@ export interface MasteryGate {
 export interface SkillProficiency {
   correct: number;
   total: number;
+  recentOutcomes: boolean[];
+}
+
+export interface SkillProficiencyV2 {
+  correct: number;
+  total: number;
   recentCorrect: number;
   recentTotal: number;
 }
@@ -109,6 +138,13 @@ export interface SkillProficiency {
 // ── Placement ──
 
 export interface PlacementResult {
+  status: 'completed' | 'adult-skipped';
+  startingPhase: PhaseId;
+  skillScores: Partial<Record<SkillId, number>>;
+  completedAt: number;
+}
+
+export interface PlacementResultV2 {
   startingPhase: PhaseId;
   skillScores: Partial<Record<SkillId, number>>;
   takenAt: number;
@@ -198,6 +234,7 @@ export type Screen =
   | 'world-select'
   | 'play'
   | 'mission-complete'
+  | 'practice-break'
   | 'collection'
   | 'egg-hatch'
   | 'placement';
@@ -248,8 +285,21 @@ export interface SaveDataV1 {
   settings: GameSettings;
 }
 
-export interface SaveData {
+export interface SaveDataV2 {
   version: 2;
+  fossilTokens: number;
+  currentPhase: PhaseId;
+  currentMission: number;
+  completedMissions: string[];
+  hatchedDinos: string[];
+  glossaryWords: string[];
+  settings: GameSettings;
+  skillProficiencies: Partial<Record<SkillId, SkillProficiencyV2>>;
+  placement: PlacementResultV2 | null;
+}
+
+export interface SaveData {
+  version: 3;
   fossilTokens: number;
   currentPhase: PhaseId;
   currentMission: number;
@@ -311,9 +361,13 @@ export interface GameState {
   // scoring
   fossilTokens: number;
   sessionTokens: number;
+  sessionAttempts: number;
+  sessionCorrect: number;
   streak: number;
   mistakes: number;
   missionTarget: number;
+  missionOutcome: 'in-progress' | 'mastered' | 'practice-break';
+  missionMasteryGates: MasteryGate[];
   // feedback + effects
   feedback: Feedback | null;
   particles: Particle[];

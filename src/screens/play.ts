@@ -38,7 +38,7 @@ export function renderPlay(ctx: CanvasRenderingContext2D, state: GameState): voi
   // ── Rex on progress path (smooth interpolation) ──
   const pathX0 = 120;
   const pathW = 720;
-  const targetProgress = clamp(state.sessionTokens / state.missionTarget, 0, 1);
+  const targetProgress = clamp(state.sessionAttempts / state.missionTarget, 0, 1);
   // Lerp display progress toward target for smooth walking animation
   displayProgress += (targetProgress - displayProgress) * 0.08;
   if (Math.abs(displayProgress - targetProgress) < 0.001) displayProgress = targetProgress;
@@ -115,7 +115,7 @@ function drawProgressPath(ctx: CanvasRenderingContext2D, state: GameState): void
   ctx.fill();
 
   // Progress fill
-  const p = clamp(state.sessionTokens / state.missionTarget, 0, 1);
+  const p = clamp(state.sessionAttempts / state.missionTarget, 0, 1);
   if (p > 0) {
     ctx.fillStyle = PALETTE.gold;
     drawRoundedRect(ctx, pathX0, pathY, pathW * p, pathH, 6);
@@ -135,8 +135,8 @@ function drawProgressPath(ctx: CanvasRenderingContext2D, state: GameState): void
   ctx.font = '10px serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(62,39,35,0.15)';
-  const rexP = clamp(state.sessionTokens / state.missionTarget, 0, 1);
-  for (let i = 1; i <= state.sessionTokens && i <= state.missionTarget; i++) {
+  const rexP = clamp(state.sessionAttempts / state.missionTarget, 0, 1);
+  for (let i = 1; i <= state.sessionAttempts && i <= state.missionTarget; i++) {
     const fp = i / state.missionTarget;
     if (fp <= rexP) {
       const fpx = pathX0 + pathW * fp;

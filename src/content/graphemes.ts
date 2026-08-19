@@ -146,6 +146,8 @@ export function classifyPattern(word: string): WordPattern {
 
   // Check for vowel teams
   const w = word.toLowerCase();
+  if (['ar', 'or', 'er', 'ir', 'ur'].some((pattern) => w.includes(pattern))) return 'r-controlled';
+  if (['ou', 'oi', 'oy'].some((pattern) => w.includes(pattern))) return 'diphthong';
   const vowelTeams = ['ai', 'ay', 'ee', 'ea', 'oa', 'ow', 'oo', 'ou', 'oi', 'oy'];
   if (vowelTeams.some((vt) => w.includes(vt))) return 'cvvc';
 
