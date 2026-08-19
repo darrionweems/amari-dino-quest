@@ -32,6 +32,7 @@ export function attachInputs(
   onResize: () => void,
 ): void {
   window.addEventListener('resize', onResize);
+  document.addEventListener('fullscreenchange', onResize);
 
   canvas.addEventListener('pointermove', (e) => {
     const p = pointerToLogical(e, canvas);
@@ -58,17 +59,56 @@ export function attachInputs(
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
+      return;
     }
 
-    if (state.screen !== 'play') return;
+    if (e.target instanceof HTMLButtonElement) return;
 
-    if (e.code === 'ArrowLeft') state.selectedIndex = (state.selectedIndex + 2) % 3;
-    if (e.code === 'ArrowRight') state.selectedIndex = (state.selectedIndex + 1) % 3;
-    if (e.code === 'Enter' || e.code === 'Space') {
-      onPointerDown(
-        state.ui.optionRects[state.selectedIndex]?.x ?? 0,
-        state.ui.optionRects[state.selectedIndex]?.y ?? 0,
-      );
+    const activate = (rect: Rect | undefined | null) => {
+      if (!rect) return;
+      onPointerDown(rect.x + rect.w / 2, rect.y + rect.h / 2);
+    };
+    const move = (length: number, delta: number) => {
+      if (length <= 0) return;
+      state.selectedIndex = (state.selectedIndex + delta + length) % length;
+    };
+
+    if (e.key === 'Escape') {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      } else if (state.screen !== 'menu') {
+        activate(state.ui.backButton);
+      }
+      return;
+    }
+
+    const isPrevious = e.code === 'ArrowLeft' || e.code === 'ArrowUp';
+    const isNext = e.code === 'ArrowRight' || e.code === 'ArrowDown';
+    const isActivate = e.code === 'Enter' || e.code === 'Space';
+
+    if (state.screen === 'menu') {
+      if (isPrevious) move(state.ui.menuButtons.length, -1);
+      if (isNext) move(state.ui.menuButtons.length, 1);
+      if (isActivate) activate(state.ui.menuButtons[state.selectedIndex]);
+    } else if (state.screen === 'world-select') {
+      if (isPrevious) move(state.ui.worldZones.length, -1);
+      if (isNext) move(state.ui.worldZones.length, 1);
+      if (isActivate) activate(state.ui.worldZones[state.selectedIndex]);
+    } else if (state.screen === 'play' || state.screen === 'placement') {
+      if (isPrevious) move(state.ui.optionRects.length, -1);
+      if (isNext) move(state.ui.optionRects.length, 1);
+      if (e.key.toLowerCase() === 'r' && state.screen === 'play') activate(state.ui.hearAgainRect);
+      if (isActivate) {
+        const option = state.ui.optionRects[state.selectedIndex];
+        if (option) activate(option);
+        else if (state.screen === 'play') onPointerDown(LOGICAL_W / 2, LOGICAL_H / 2);
+      }
+    } else if (state.screen === 'mission-complete' || state.screen === 'practice-break' || state.screen === 'collection') {
+      if (isActivate) activate(state.ui.backButton);
+    }
+
+    if (isPrevious || isNext || isActivate) {
+      e.preventDefault();
     }
   });
 }

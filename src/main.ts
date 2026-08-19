@@ -19,16 +19,27 @@ import { renderPlay } from './screens/play.js';
 import { renderWorldSelect } from './screens/world-select.js';
 import { renderCollection } from './screens/collection.js';
 import { renderMissionComplete } from './screens/mission-complete.js';
+import { renderPracticeBreak } from './screens/practice-break.js';
 import { renderPlacement } from './screens/placement.js';
 import { getActivityHandler } from './activities/registry.js';
-import { recordTrial, skillForCard, isSkillMastered } from './engine/mastery.js';
-import { getPlacementProbes, evaluatePlacement, getProbeCount } from './engine/placement.js';
+import { updateDomControls } from './ui/dom-controls.js';
+import type { DomControl } from './ui/dom-controls.js';
+import { areMasteryGatesMet, recordTrial, skillForCard } from './engine/mastery.js';
+import { decideMissionOutcome } from './engine/mission-outcome.js';
+import {
+  createAdultSkipPlacement,
+  evaluatePlacement,
+  getPlacementProbes,
+  getProbeCount,
+  shouldStopPlacement,
+} from './engine/placement.js';
 import './activities/index.js'; // register all activity handlers
 import type { Screen, MissionDef, PhaseId, Card } from './types.js';
 
 // ── Initialize ──
 const { canvas, ctx } = initCanvas();
 const state = createInitialState();
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ── Mission context ──
 let currentMissionDef: MissionDef | null = null;
@@ -39,11 +50,13 @@ let placementAnswers: boolean[] = [];
 let placementCard: Card | null = null;
 let placementOptions: string[] = [];
 let placementSkipBtn: { x: number; y: number; w: number; h: number } | null = null;
+let placementSkipHoldMs = 0;
 
 // ── Placement test helpers ──
 function startPlacement(): void {
   placementProbeIndex = 0;
   placementAnswers = [];
+  placementSkipHoldMs = 0;
   loadPlacementProbe();
   state.screen = 'placement';
 }
@@ -100,13 +113,23 @@ function finishPlacement(): void {
   transitionTo('world-select');
 }
 
+function finishAdultSkip(): void {
+  const result = createAdultSkipPlacement();
+  state.placement = result;
+  state.currentPhase = result.startingPhase;
+  state.currentMission = 1;
+  placementSkipHoldMs = 0;
+  saveToDisk(state);
+  transitionTo('world-select');
+}
+
 // ── Screen transition helper ──
 function transitionTo(screen: Screen): void {
   state.transition = {
     from: state.screen,
     to: screen,
     progress: 0,
-    duration: TRANSITION_DURATION,
+    duration: reducedMotionQuery.matches ? 0.01 : TRANSITION_DURATION,
   };
 }
 
@@ -120,9 +143,13 @@ function startMission(phase: PhaseId, mission: number): void {
   state.currentMission = mission;
   state.deck = buildDeckForMission(def, state.rand);
   state.sessionTokens = 0;
+  state.sessionAttempts = 0;
+  state.sessionCorrect = 0;
   state.streak = 0;
   state.mistakes = 0;
-  state.missionTarget = def.starsToComplete;
+  state.missionTarget = state.deck.length;
+  state.missionOutcome = 'in-progress';
+  state.missionMasteryGates = def.masteryGates;
   state.feedback = null;
   state.warmUp = def.warmUp;
   state.warmUpTimer = WARMUP_DURATION;
@@ -184,8 +211,10 @@ function answerQuestion(index: number): void {
   // Record mastery trial
   const skill = skillForCard(item);
   recordTrial(state, skill, ok);
+  state.sessionAttempts += 1;
 
   if (ok) {
+    state.sessionCorrect += 1;
     state.streak += 1;
     item.correct += 1;
     item.box = clamp(item.box + 1, 0, 5);
@@ -227,7 +256,7 @@ function answerQuestion(index: number): void {
     }
 
     // Check egg hatch
-    if (state.fossilTokens >= state.nextEggAt) {
+    if (!state.testMode && state.fossilTokens >= state.nextEggAt) {
       state.nextEggAt = state.fossilTokens + EGG_HATCH_INTERVAL;
       const nextDino = getNextUnhatchedDino(state.hatchedDinos);
       if (nextDino) {
@@ -245,7 +274,7 @@ function answerQuestion(index: number): void {
     playWrongSfx();
 
     // Screen shake on wrong answer
-    state.screenShake = { amplitude: 3, ttl: 0.15 };
+    if (!reducedMotionQuery.matches) state.screenShake = { amplitude: 3, ttl: 0.15 };
   }
 
   // Spawn particles at button location
@@ -254,16 +283,18 @@ function answerQuestion(index: number): void {
   const fy = rect ? rect.y + rect.h / 2 : LOGICAL_H / 2;
   // Enhanced particles: more for streaks
   const isStreakMilestone = ok && (state.streak === 3 || state.streak === 5 || state.streak === 8);
-  spawnParticles(state.particles, fx, fy, ok, state.rand);
-  if (ok) {
-    // Extra burst for correct answers
-    spawnParticles(state.particles, fx, fy - 20, true, state.rand);
-  }
-  if (isStreakMilestone) {
-    // Extra large burst for streak milestones
-    spawnParticles(state.particles, fx - 40, fy, true, state.rand);
-    spawnParticles(state.particles, fx + 40, fy, true, state.rand);
-    playLevelCompleteSfx();
+  if (!reducedMotionQuery.matches) {
+    spawnParticles(state.particles, fx, fy, ok, state.rand);
+    if (ok) {
+      // Extra burst for correct answers
+      spawnParticles(state.particles, fx, fy - 20, true, state.rand);
+    }
+    if (isStreakMilestone) {
+      // Extra large burst for streak milestones
+      spawnParticles(state.particles, fx - 40, fy, true, state.rand);
+      spawnParticles(state.particles, fx + 40, fy, true, state.rand);
+      playLevelCompleteSfx();
+    }
   }
 
   saveToDisk(state);
@@ -277,23 +308,185 @@ function replaySound(): void {
   handler.playPrompt(item);
 }
 
+function replayPlacementSound(): void {
+  if (!placementCard) return;
+  getActivityHandler(placementCard.kind).playPrompt(placementCard);
+}
+
+function activateRect(rect: { x: number; y: number; w: number; h: number } | null): void {
+  if (!rect) return;
+  handlePointerDown(rect.x + rect.w / 2, rect.y + rect.h / 2);
+}
+
+function toggleSetting(key: 'largeText' | 'narration' | 'highContrast'): void {
+  state.settings[key] = !state.settings[key];
+  if (key === 'narration' && !state.settings.narration) cancelPendingSpeech();
+  saveToDisk(state);
+}
+
+function instructionsForCard(item: Card | null): string {
+  if (!item) return 'Choose an activity to continue.';
+  if (item.kind === 'sightWord') return 'Listen to the word, then choose it below. Use Hear again whenever you need it.';
+  if (item.kind === 'passageRead' || item.kind === 'comprehensionQ') {
+    return `${item.sentence ?? ''} ${item.question ?? item.promptText}`.trim();
+  }
+  if (item.kind === 'sentenceRead' || item.kind === 'sentenceComplete') {
+    return `${item.promptText}. ${item.sentence ?? ''}`.trim();
+  }
+  if (item.word && item.kind !== 'blendWord') return `${item.promptText}. Word: ${item.word}.`;
+  return item.promptText;
+}
+
+function buildDomControls(activeScreen: Screen): void {
+  const item = state.deck.find((card) => card.id === state.currentId) ?? null;
+  const controls: DomControl[] = [];
+  let heading = "Amari's Dino Quest";
+  let instructions = 'Choose an action.';
+  let status = `${state.fossilTokens} fossil tokens`;
+
+  if (activeScreen === 'menu') {
+    const hasProgress = Boolean(state.placement || state.fossilTokens > 0 || state.hatchedDinos.length > 0);
+    instructions = state.placement
+      ? 'Continue your reading expedition or start a new game.'
+      : 'Start with a short reading check so the game can choose the right place for you.';
+    state.ui.menuButtons.forEach((rect, index) => {
+      const label = index === 0 ? (hasProgress ? 'Continue Adventure' : 'Start Adventure') : 'New Game';
+      controls.push({ id: `menu-${index}`, label, rect, current: state.selectedIndex === index, onActivate: () => activateRect(rect) });
+    });
+    controls.push(
+      {
+        id: 'setting-narration',
+        label: `Narration ${state.settings.narration ? 'on' : 'off'}`,
+        utility: true,
+        onActivate: () => toggleSetting('narration'),
+      },
+      {
+        id: 'setting-text',
+        label: `Large text ${state.settings.largeText ? 'on' : 'off'}`,
+        utility: true,
+        onActivate: () => toggleSetting('largeText'),
+      },
+      {
+        id: 'setting-contrast',
+        label: `High contrast ${state.settings.highContrast ? 'on' : 'off'}`,
+        utility: true,
+        onActivate: () => toggleSetting('highContrast'),
+      },
+    );
+  } else if (activeScreen === 'world-select') {
+    heading = "Amari's Expedition Map";
+    instructions = 'Choose the next reading world. Locked worlds need more fossil tokens.';
+    PHASES.forEach((phase, index) => {
+      const rect = state.ui.worldZones[index];
+      const unlocked = isPhaseUnlocked(phase.id, state.fossilTokens, state.placement);
+      controls.push({
+        id: `phase-${phase.id}`,
+        label: `${phase.name}: ${phase.subtitle}${unlocked ? '' : `, locked until ${phase.unlockCost} tokens`}`,
+        rect,
+        disabled: !unlocked,
+        onActivate: () => activateRect(rect),
+      });
+    });
+    controls.push({ id: 'map-back', label: 'Back to menu', rect: state.ui.backButton ?? undefined, onActivate: () => activateRect(state.ui.backButton) });
+  } else if (activeScreen === 'placement') {
+    heading = 'Reading Check';
+    instructions = instructionsForCard(placementCard);
+    status = `Question ${Math.min(placementProbeIndex + 1, getProbeCount())} of ${getProbeCount()}`;
+    placementOptions.forEach((option, index) => {
+      const rect = state.ui.optionRects[index];
+      controls.push({
+        id: `placement-option-${index}`,
+        label: option,
+        rect,
+        current: state.selectedIndex === index,
+        onActivate: () => answerPlacement(index),
+      });
+    });
+    controls.push({ id: 'placement-replay', label: 'Hear again', utility: true, onActivate: replayPlacementSound });
+    controls.push({
+      id: 'placement-adult-skip',
+      label: 'Grown-up: hold to skip the reading check',
+      rect: placementSkipBtn ?? undefined,
+      holdMs: 1500,
+      onActivate: finishAdultSkip,
+    });
+  } else if (activeScreen === 'play') {
+    heading = currentMissionDef?.name ?? 'Reading Mission';
+    instructions = state.warmUp && state.warmUpTimer > 0 ? state.warmUp : instructionsForCard(item);
+    status = `${state.sessionAttempts} of ${state.missionTarget} activities; ${state.sessionCorrect} correct; ${state.sessionTokens} tokens earned`;
+    if (state.warmUp && state.warmUpTimer > 0) {
+      controls.push({
+        id: 'warmup-continue',
+        label: 'Start reading activities',
+        rect: { x: 330, y: 300, w: 300, h: 70 },
+        onActivate: () => handlePointerDown(480, 335),
+      });
+    } else {
+      state.options.forEach((option, index) => {
+        const rect = state.ui.optionRects[index];
+        controls.push({
+          id: `play-option-${index}`,
+          label: option,
+          rect,
+          current: state.selectedIndex === index,
+          onActivate: () => answerQuestion(index),
+        });
+      });
+      controls.push({ id: 'play-replay', label: 'Hear again', rect: state.ui.hearAgainRect ?? undefined, onActivate: replaySound });
+    }
+  } else if (activeScreen === 'mission-complete') {
+    heading = 'Mission Complete';
+    instructions = `You mastered this mission with ${state.sessionCorrect} correct activities and earned ${state.sessionTokens} fossil tokens.`;
+    controls.push({ id: 'complete-continue', label: 'Continue to the dino map', rect: state.ui.backButton ?? undefined, onActivate: () => activateRect(state.ui.backButton) });
+  } else if (activeScreen === 'practice-break') {
+    heading = 'Great Practice';
+    instructions = `You got ${state.sessionCorrect} of ${state.sessionAttempts} activities correct. Take a break and try this mission again later.`;
+    controls.push({ id: 'practice-back', label: 'Back to the dino map', rect: state.ui.backButton ?? undefined, onActivate: () => activateRect(state.ui.backButton) });
+  } else if (activeScreen === 'collection') {
+    heading = 'Dinosaur Collection';
+    instructions = 'Explore the dinosaurs you have hatched.';
+    controls.push({ id: 'collection-back', label: 'Back to the dino map', rect: state.ui.backButton ?? undefined, onActivate: () => activateRect(state.ui.backButton) });
+  }
+
+  updateDomControls({
+    screen: activeScreen,
+    heading,
+    instructions,
+    status,
+    liveMessage: state.feedback?.text ?? '',
+    controls,
+    largeText: state.settings.largeText,
+    highContrast: state.settings.highContrast,
+  });
+}
+
 // ── Complete mission ──
 function completeMission(): void {
+  state.missionOutcome = 'mastered';
   state.completedMissions.add(missionKey(state.currentPhase, state.currentMission));
   state.screen = 'mission-complete';
   playLevelCompleteSfx();
 
   // Confetti burst
-  for (let i = 0; i < 3; i++) {
-    spawnParticles(
-      state.particles,
-      200 + i * 280,
-      300,
-      true,
-      state.rand,
-    );
+  if (!reducedMotionQuery.matches) {
+    for (let i = 0; i < 3; i++) {
+      spawnParticles(
+        state.particles,
+        200 + i * 280,
+        300,
+        true,
+        state.rand,
+      );
+    }
   }
 
+  saveToDisk(state);
+}
+
+function takePracticeBreak(): void {
+  state.missionOutcome = 'practice-break';
+  state.screen = 'practice-break';
+  state.rex.expression = 'encouraging';
   saveToDisk(state);
 }
 
@@ -319,10 +512,12 @@ function handlePointerDown(x: number, y: number): void {
       const btnIdx = hitTestList(x, y, state.ui.menuButtons);
       if (btnIdx === 0) {
         // Continue or Start
-        if (state.fossilTokens > 0) {
+        if (!state.placement) {
+          startPlacement();
+        } else if (state.fossilTokens > 0) {
           transitionTo('world-select');
         } else {
-          startMission('hatchling-hatchery', 1);
+          transitionTo('world-select');
         }
       } else if (btnIdx === 1) {
         // New Game
@@ -330,7 +525,7 @@ function handlePointerDown(x: number, y: number): void {
         const fresh = createInitialState();
         Object.assign(state, fresh);
         state.rand = fresh.rand;
-        startMission('hatchling-hatchery', 1);
+        startPlacement();
       }
       break;
     }
@@ -350,7 +545,7 @@ function handlePointerDown(x: number, y: number): void {
           startPlacement();
           return;
         }
-        if (isPhaseUnlocked(phase.id, state.fossilTokens)) {
+        if (isPhaseUnlocked(phase.id, state.fossilTokens, state.placement)) {
           // Find next uncompleted mission in this phase
           let mNum = 1;
           for (let m = 1; m <= phase.missionCount; m++) {
@@ -394,6 +589,13 @@ function handlePointerDown(x: number, y: number): void {
       break;
     }
 
+    case 'practice-break': {
+      if (hitTest(x, y, state.ui.backButton)) {
+        transitionTo('world-select');
+      }
+      break;
+    }
+
     case 'collection': {
       if (hitTest(x, y, state.ui.backButton)) {
         transitionTo('world-select');
@@ -404,10 +606,7 @@ function handlePointerDown(x: number, y: number): void {
     case 'placement': {
       // Skip button
       if (placementSkipBtn && hitTest(x, y, placementSkipBtn)) {
-        state.currentPhase = 'hatchling-hatchery';
-        state.currentMission = 1;
-        saveToDisk(state);
-        transitionTo('world-select');
+        // Adult skip requires a continuous hold; update() completes the action.
         return;
       }
       // Option buttons
@@ -537,14 +736,15 @@ function update(dt: number): void {
   // Egg hatching animation
   if (state.egg.active) {
     state.egg.timer += dt;
-    if (state.egg.phase === 'wobble' && state.egg.timer > 1.5) {
+    const eggSpeed = reducedMotionQuery.matches ? 0.05 : 1;
+    if (state.egg.phase === 'wobble' && state.egg.timer > 1.5 * eggSpeed) {
       state.egg.phase = 'crack';
       state.egg.timer = 0;
-    } else if (state.egg.phase === 'crack' && state.egg.timer > 1.0) {
+    } else if (state.egg.phase === 'crack' && state.egg.timer > 1.0 * eggSpeed) {
       state.egg.phase = 'hatch';
       state.egg.timer = 0;
       playHatchSfx();
-    } else if (state.egg.phase === 'hatch' && state.egg.timer > 0.8) {
+    } else if (state.egg.phase === 'hatch' && state.egg.timer > 0.8 * eggSpeed) {
       state.egg.phase = 'reveal';
       state.egg.timer = 0;
     }
@@ -552,17 +752,25 @@ function update(dt: number): void {
   }
 
   // Placement feedback timer
+  if (state.screen === 'placement' && !state.feedback) {
+    if (state.pointer.down && placementSkipBtn && hitTest(state.pointer.x, state.pointer.y, placementSkipBtn)) {
+      placementSkipHoldMs += dt * 1000;
+      if (placementSkipHoldMs >= 1500) {
+        finishAdultSkip();
+        return;
+      }
+    } else {
+      placementSkipHoldMs = 0;
+    }
+  }
+
   if (state.screen === 'placement' && state.feedback) {
     state.feedback.ttl -= dt;
     if (state.feedback.ttl <= 0) {
       state.feedback = null;
       placementProbeIndex++;
       // Early exit: two consecutive failures
-      if (
-        placementAnswers.length >= 2 &&
-        !placementAnswers[placementAnswers.length - 1] &&
-        !placementAnswers[placementAnswers.length - 2]
-      ) {
+      if (shouldStopPlacement(placementAnswers)) {
         finishPlacement();
       } else {
         loadPlacementProbe();
@@ -578,17 +786,20 @@ function update(dt: number): void {
       const wasOk = state.feedback.ok;
       state.feedback = null;
 
-      if (wasOk) {
-        // Check mission complete: stars met + mastery gate (if defined)
-        const starsMet = state.sessionTokens >= state.missionTarget;
-        const gate = currentMissionDef?.masteryGate;
-        const masteryMet = !gate || isSkillMastered(state, gate.skill, gate.threshold, gate.minTrials);
-        const maxCards = state.missionTarget * 3; // safety valve
-        if ((starsMet && masteryMet) || state.sessionTokens >= maxCards) {
-          completeMission();
-        } else {
-          loadNextQuestion();
-        }
+      const gates = currentMissionDef?.masteryGates ?? [];
+      const masteryMet = areMasteryGatesMet(state, gates);
+      const decision = decideMissionOutcome({
+        attempts: state.sessionAttempts,
+        targetAttempts: state.missionTarget,
+        lastAnswerCorrect: wasOk,
+        masteryGatesMet: masteryMet,
+      });
+      if (decision === 'mastered') {
+        completeMission();
+      } else if (decision === 'practice-break') {
+        takePracticeBreak();
+      } else if (wasOk) {
+        loadNextQuestion();
       } else {
         // Wrong answer — re-shuffle options for same card
         reshuffleForRetry();
@@ -638,6 +849,10 @@ function render(): void {
       state.ui.backButton = renderMissionComplete(ctx, state);
       break;
     }
+    case 'practice-break': {
+      state.ui.backButton = renderPracticeBreak(ctx, state);
+      break;
+    }
     case 'collection': {
       state.ui.backButton = renderCollection(ctx, state);
       break;
@@ -663,6 +878,8 @@ function render(): void {
   if (state.transition) {
     drawTransition(ctx, state.transition);
   }
+
+  buildDomControls(activeScreen);
 }
 
 // ── Step function (for test harness + game loop) ──
@@ -688,20 +905,39 @@ window.advanceTime = (ms: number) => {
 };
 
 window.render_game_to_text = () => {
-  const item = state.deck.find((d) => d.id === state.currentId);
+  const item = state.screen === 'placement'
+    ? placementCard
+    : state.deck.find((d) => d.id === state.currentId);
+  const visibleOptions = state.screen === 'placement' ? placementOptions : state.options;
+  const domControls = [...document.querySelectorAll<HTMLButtonElement>('.game-control')].map((button) => ({
+    id: button.dataset.controlId,
+    label: button.getAttribute('aria-label') ?? button.textContent,
+    disabled: button.disabled,
+    current: button.getAttribute('aria-current') === 'true',
+  }));
   const payload = {
     coordSystem: 'logical 960x540; origin top-left; +x right; +y down',
     mode: state.screen,
     score: state.fossilTokens,
     sessionScore: state.sessionTokens,
+    sessionAttempts: state.sessionAttempts,
+    sessionCorrect: state.sessionCorrect,
+    missionOutcome: state.missionOutcome,
+    missionMasteryGates: state.missionMasteryGates,
     streak: state.streak,
     mistakes: state.mistakes,
     currentPhase: state.currentPhase,
     currentMission: state.currentMission,
+    viewport: {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      orientation: window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait',
+    },
     current: !item
       ? null
       : {
           kind: item.kind,
+          skill: item.skill,
           promptText: item.promptText,
           word: item.word,
           promptSound: item.promptSound,
@@ -713,15 +949,17 @@ window.render_game_to_text = () => {
           targetWord: item.targetWord,
           syllables: item.syllables,
           phonemeCount: item.phonemeCount,
-          options: state.options,
+          options: visibleOptions,
           selectedIndex: state.selectedIndex,
         },
     feedback: state.feedback,
     egg: state.egg.active ? state.egg : null,
     hatchedDinos: state.hatchedDinos,
+    glossaryWords: [...state.glossaryWords],
     completedMissions: [...state.completedMissions],
     skillProficiencies: state.skillProficiencies,
     placement: state.placement,
+    domControls,
   };
   return JSON.stringify(payload);
 };

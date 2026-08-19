@@ -59,7 +59,7 @@ export function drawHUD(ctx: CanvasRenderingContext2D, state: GameState): void {
     ctx.fillStyle = PALETTE.white;
     ctx.font = font(700, 16);
     ctx.textAlign = 'right';
-    ctx.fillText(`${state.sessionTokens} / ${state.missionTarget}`, LOGICAL_W - 20, tokenY + 22);
+    ctx.fillText(`${state.sessionAttempts} / ${state.missionTarget} activities`, LOGICAL_W - 20, tokenY + 22);
     ctx.textAlign = 'left';
 
     // Mastery progress bar
@@ -67,7 +67,7 @@ export function drawHUD(ctx: CanvasRenderingContext2D, state: GameState): void {
     const barY = tokenY + 30;
     const barW = 160;
     const barH = 6;
-    const mastery = getMissionMasteryProgress(state);
+    const mastery = getMissionMasteryProgress(state, state.missionMasteryGates);
 
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
     drawRoundedRect(ctx, barX, barY, barW, barH, 3);
