@@ -89,10 +89,10 @@ export function renderPlacement(
   }
 
   // Skip button
-  const skipX = LOGICAL_W - 140;
-  const skipY = LOGICAL_H - 50;
-  const skipW = 120;
-  const skipH = 36;
+  const skipW = 220;
+  const skipH = 48;
+  const skipX = LOGICAL_W - skipW - 20;
+  const skipY = LOGICAL_H - skipH - 14;
   ctx.fillStyle = PALETTE.stone;
   drawRoundedRect(ctx, skipX, skipY, skipW, skipH, 12);
   ctx.fill();
@@ -100,7 +100,7 @@ export function renderPlacement(
   ctx.font = font(700, 14);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Just Start \u2192', skipX + skipW / 2, skipY + skipH / 2);
+  ctx.fillText('Grown-up: hold to skip', skipX + skipW / 2, skipY + skipH / 2);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 

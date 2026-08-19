@@ -1,109 +1,137 @@
-import type { PhaseId, PlacementResult, Card } from '../types.js';
+import type { Card, PhaseId, PlacementResult, SkillId } from '../types.js';
 
-// Placement test probes — each tests a different skill level
-// Administered adaptively: stop early if child fails lower levels
-
-interface PlacementProbe {
+export interface PlacementProbe {
   level: number;
-  kind: 'soundMatch' | 'blendWord';
+  band: 'foundations' | 'cvc' | 'digraphs' | 'long-vowels' | 'complex-text';
+  skill: SkillId;
   card: Card;
   options: string[];
-  targetPhase: PhaseId; // phase this probe gates for
+  targetPhase: PhaseId;
+}
+
+function probeCard(
+  id: string,
+  kind: Card['kind'],
+  skill: SkillId,
+  fields: Partial<Card>,
+): Card {
+  return {
+    id,
+    kind,
+    skill,
+    promptText: fields.promptText ?? 'Show what you know',
+    box: 0,
+    nextDueMs: 0,
+    seen: 0,
+    correct: 0,
+    ...fields,
+  };
 }
 
 const PROBES: PlacementProbe[] = [
-  // Level 1: Basic letter-sound (Phase 1)
   {
     level: 1,
-    kind: 'soundMatch',
-    card: {
-      id: 'probe_1', kind: 'soundMatch', promptText: 'Find the letter for the sound',
-      promptSound: 'mmm', answer: 'm', box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
+    band: 'foundations',
+    skill: 'letter-sound-correspondence',
+    card: probeCard('probe_1', 'soundMatch', 'letter-sound-correspondence', {
+      promptText: 'Listen, then find the letter', promptSound: 'mmm', answer: 'm',
+    }),
     options: ['m', 's', 'p'],
     targetPhase: 'hatchling-hatchery',
   },
-  // Level 2: More letter-sounds (Phase 1)
   {
     level: 2,
-    kind: 'soundMatch',
-    card: {
-      id: 'probe_2', kind: 'soundMatch', promptText: 'Find the letter for the sound',
-      promptSound: 'ttt', answer: 't', box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
-    options: ['t', 'n', 'a'],
+    band: 'foundations',
+    skill: 'initial-sound-isolation',
+    card: probeCard('probe_2', 'initialSound', 'initial-sound-isolation', {
+      promptText: 'Find the first sound', word: 'sun', emoji: '☀️', answer: 's', targetSound: 's',
+    }),
+    options: ['s', 'm', 't'],
     targetPhase: 'hatchling-hatchery',
   },
-  // Level 3: CVC blending (Phase 2)
   {
     level: 3,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_3', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'sat', emoji: '\ud83e\ude91', phonemes: ['s', 'a', 't'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
+    band: 'cvc',
+    skill: 'cvc-blending',
+    card: probeCard('probe_3', 'blendWord', 'cvc-blending', {
+      promptText: 'Blend the sounds, then read the word', word: 'sat', emoji: '🪑', phonemes: ['s', 'a', 't'],
+    }),
     options: ['sat', 'mat', 'tap'],
     targetPhase: 'bone-builder-basin',
   },
-  // Level 4: CVC with more letters (Phase 2)
   {
     level: 4,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_4', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'dog', emoji: '\ud83d\udc15', phonemes: ['d', 'o', 'g'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
-    options: ['dog', 'dig', 'dot'],
+    band: 'cvc',
+    skill: 'cvc-encoding',
+    card: probeCard('probe_4', 'letterDrag', 'cvc-encoding', {
+      promptText: 'Choose the correct spelling', word: 'dog', emoji: '🐕', phonemes: ['d', 'o', 'g'],
+    }),
+    options: ['dog', 'dgo', 'odg'],
     targetPhase: 'bone-builder-basin',
   },
-  // Level 5: Digraph word (Phase 3)
   {
     level: 5,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_5', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'ship', emoji: '\ud83d\udea2', phonemes: ['sh', 'i', 'p'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
+    band: 'digraphs',
+    skill: 'digraph-decoding',
+    card: probeCard('probe_5', 'blendWord', 'digraph-decoding', {
+      promptText: 'Blend the sounds, then read the word', word: 'ship', emoji: '🚢', phonemes: ['sh', 'i', 'p'],
+    }),
     options: ['ship', 'shop', 'chip'],
     targetPhase: 'swamp-of-digraphs',
   },
-  // Level 6: CVCe word (Phase 4)
   {
     level: 6,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_6', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'cake', emoji: '\ud83c\udf82', phonemes: ['c', '\u0101', 'k'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
+    band: 'digraphs',
+    skill: 'blend-decoding',
+    card: probeCard('probe_6', 'blendWord', 'blend-decoding', {
+      promptText: 'Blend the sounds, then read the word', word: 'flag', emoji: '🚩', phonemes: ['f', 'l', 'a', 'g'],
+    }),
+    options: ['flag', 'flat', 'frog'],
+    targetPhase: 'swamp-of-digraphs',
+  },
+  {
+    level: 7,
+    band: 'long-vowels',
+    skill: 'silent-e-decoding',
+    card: probeCard('probe_7', 'blendWord', 'silent-e-decoding', {
+      promptText: 'Read the silent-e word', word: 'cake', emoji: '🎂', phonemes: ['c', 'ā', 'k'],
+    }),
     options: ['cake', 'like', 'make'],
     targetPhase: 'volcano-of-long-vowels',
   },
-  // Level 7: R-controlled word (Phase 5)
-  {
-    level: 7,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_7', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'star', emoji: '\u2b50', phonemes: ['s', 't', 'ar'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
-    options: ['star', 'car', 'farm'],
-    targetPhase: 'raptor-story-ridge',
-  },
-  // Level 8: Multi-syllable word (Phase 6)
   {
     level: 8,
-    kind: 'blendWord',
-    card: {
-      id: 'probe_8', kind: 'blendWord', promptText: 'Blend the sounds, then read the word',
-      word: 'kitten', emoji: '\ud83d\udc31', phonemes: ['k', 'i', 't', 't', 'e', 'n'],
-      box: 0, nextDueMs: 0, seen: 0, correct: 0,
-    },
-    options: ['kitten', 'mitten', 'basket'],
+    band: 'long-vowels',
+    skill: 'vowel-team-decoding',
+    card: probeCard('probe_8', 'blendWord', 'vowel-team-decoding', {
+      promptText: 'Read the vowel-team word', word: 'rain', emoji: '🌧️', phonemes: ['r', 'ai', 'n'],
+    }),
+    options: ['rain', 'train', 'road'],
+    targetPhase: 'volcano-of-long-vowels',
+  },
+  {
+    level: 9,
+    band: 'complex-text',
+    skill: 'diphthong-decoding',
+    card: probeCard('probe_9', 'blendWord', 'diphthong-decoding', {
+      promptText: 'Read the sliding-vowel word', word: 'coin', emoji: '🪙', phonemes: ['c', 'oi', 'n'],
+    }),
+    options: ['coin', 'corn', 'coat'],
+    targetPhase: 'raptor-story-ridge',
+  },
+  {
+    level: 10,
+    band: 'complex-text',
+    skill: 'story-comprehension',
+    card: probeCard('probe_10', 'comprehensionQ', 'story-comprehension', {
+      promptText: 'Read and answer',
+      sentence: 'A paleontologist brushed sand from a fossil. She worked slowly so the fossil would not break.',
+      question: 'Why did she work slowly?',
+      answer: 'To keep the fossil safe',
+      categories: ['To keep the fossil safe', 'To hide the fossil', 'To finish before lunch'],
+      questionType: 'inferential',
+    }),
+    options: ['To keep the fossil safe', 'To hide the fossil', 'To finish before lunch'],
     targetPhase: 'dino-discovery-lab',
   },
 ];
@@ -112,31 +140,45 @@ export function getPlacementProbes(): PlacementProbe[] {
   return PROBES;
 }
 
-export function evaluatePlacement(answers: boolean[]): PlacementResult {
-  // Find highest consecutive correct — that determines starting phase
-  let highestPassed = 0;
-  for (let i = 0; i < answers.length; i++) {
-    if (answers[i]) {
-      highestPassed = i + 1;
-    } else {
-      // Early exit on two consecutive failures
-      if (i > 0 && !answers[i - 1]) break;
-    }
-  }
+export function shouldStopPlacement(answers: boolean[]): boolean {
+  return answers.length >= 2 && !answers[answers.length - 1] && !answers[answers.length - 2];
+}
 
-  // Map level to phase
-  let startingPhase: PhaseId;
-  if (highestPassed >= 8) startingPhase = 'dino-discovery-lab';
-  else if (highestPassed >= 7) startingPhase = 'raptor-story-ridge';
-  else if (highestPassed >= 6) startingPhase = 'volcano-of-long-vowels';
-  else if (highestPassed >= 5) startingPhase = 'swamp-of-digraphs';
-  else if (highestPassed >= 3) startingPhase = 'bone-builder-basin';
-  else startingPhase = 'hatchling-hatchery';
+export function evaluatePlacement(answers: boolean[], completedAt = Date.now()): PlacementResult {
+  const skillScores: Partial<Record<SkillId, number>> = {};
+  answers.forEach((correct, index) => {
+    const probe = PROBES[index];
+    if (probe) skillScores[probe.skill] = correct ? 1 : 0;
+  });
 
+  const bandScores = (start: number, end: number): number | null => {
+    const answered = answers.slice(start, Math.min(end, answers.length));
+    if (answered.length === 0) return null;
+    return answered.filter(Boolean).length / answered.length;
+  };
+
+  const foundations = bandScores(0, 2);
+  const cvc = bandScores(2, 4);
+  const digraphs = bandScores(4, 6);
+  const longVowels = bandScores(6, 8);
+  const complexText = bandScores(8, 10);
+
+  let startingPhase: PhaseId = 'hatchling-hatchery';
+  if (foundations !== null && foundations >= 0.5) startingPhase = 'bone-builder-basin';
+  if (cvc !== null && cvc >= 0.5) startingPhase = 'swamp-of-digraphs';
+  if (digraphs !== null && digraphs >= 0.5) startingPhase = 'volcano-of-long-vowels';
+  if (longVowels !== null && longVowels >= 0.5) startingPhase = 'raptor-story-ridge';
+  if (complexText !== null && complexText >= 0.5) startingPhase = 'dino-discovery-lab';
+
+  return { status: 'completed', startingPhase, skillScores, completedAt };
+}
+
+export function createAdultSkipPlacement(completedAt = Date.now()): PlacementResult {
   return {
-    startingPhase,
+    status: 'adult-skipped',
+    startingPhase: 'hatchling-hatchery',
     skillScores: {},
-    takenAt: Date.now(),
+    completedAt,
   };
 }
 

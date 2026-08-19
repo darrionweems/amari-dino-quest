@@ -70,7 +70,7 @@ export function drawWorldMap(
   for (let i = 0; i < PHASES.length; i++) {
     const phase = PHASES[i];
     const layout = ZONE_LAYOUTS[i];
-    const unlocked = isPhaseUnlocked(phase.id, state.fossilTokens);
+    const unlocked = isPhaseUnlocked(phase.id, state.fossilTokens, state.placement);
     const completed = getPhaseCompletionCount(phase.id, state.completedMissions);
 
     const zx = layout.x;

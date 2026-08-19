@@ -37,7 +37,7 @@ export function renderMenu(ctx: CanvasRenderingContext2D, state: GameState): Rec
   const btnW = 200;
   const btnH = 56;
   const btnGap = 20;
-  const hasProgress = state.fossilTokens > 0;
+  const hasProgress = Boolean(state.placement || state.fossilTokens > 0 || state.hatchedDinos.length > 0);
 
   if (hasProgress) {
     // Continue button
